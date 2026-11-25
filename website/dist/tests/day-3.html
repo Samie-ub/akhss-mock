@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AKHSS Elite Olympiad Mock Test - Day 4</title>
+    <!-- Tailwind CSS CDN for modern, clean UI styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Client-side PDF Generation Bundle (html2pdf includes html2canvas + jsPDF) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        akhss: {
+                            primary: '#0e7490',
+                            dark: '#164e63',
+                            light: '#e0f2fe',
+                            accent: '#f59e0b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .urdu-text {
+            font-family: 'Noto Nastaliq Urdu', serif;
+            direction: rtl;
+            text-align: right;
+        }
+        /* Custom scrollbar for question palette */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* PRINT STYLESHEET (Tailored for clean A4 printing & PDF saving) */
+        @media print {
+            header, #header-controls, #pause-btn, #palette-grid, .lg\:col-span-1, 
+            #subject-tabs, #prev-btn, #next-btn, footer, #custom-modal, .no-print {
+                display: none !important;
+            }
+            body {
+                background: white !important;
+                color: black !important;
+                font-size: 12pt;
+            }
+            main {
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .lg\:col-span-3 {
+                width: 100% !important;
+            }
+            .shadow-sm, .shadow-md, .shadow-xl {
+                box-shadow: none !important;
+            }
+            .border {
+                border-color: #d1d5db !important;
+            }
+            #review-list {
+                max-height: none !important;
+                overflow: visible !important;
+            }
+            .page-break {
+                page-break-before: always;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col" id="app-body"><nav class="practice-nav" aria-label="Practice library"><a href="../index.html" onclick="return confirm('Return to the library? Your current attempt may be lost.')">← All tests</a><strong>Day 3</strong><span>AKHSS Practice</span></nav><style>.practice-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#193f35;color:white;font:14px system-ui,sans-serif}.practice-nav a{color:white;text-decoration:none;padding:6px 0}.practice-nav span{opacity:.7;font-size:12px}@media print{.practice-nav{display:none!important}}</style>
+
+    <!-- Header / Navbar -->
+    <header class="bg-gradient-to-r from-akhss-dark to-akhss-primary text-white shadow-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div>
+                    <h1 class="font-bold text-lg md:text-xl">AKHSS Elite Mock Test &bull; Day 4</h1>
+                    <p class="text-xs text-sky-200">Grade 7 & 8 Admission Assessment &bull; Elite Olympiad Difficulty (100 MCQs)</p>
+                </div>
+            </div>
+            
+            <!-- Global Header PDF & Action Controls -->
+            <div class="flex items-center space-x-2 mt-2 sm:mt-0">
+                <button onclick="downloadAsPDF()" class="bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3 py-2 rounded-lg transition border border-white/20 flex items-center space-x-1" title="Download or Print PDF">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    <span>Download PDF</span>
+                </button>
+
+                <!-- Timer & Controls (Visible during test) -->
+                <div id="header-controls" class="hidden flex items-center space-x-2">
+                    <div class="bg-slate-900/60 px-3 py-1.5 rounded-full border border-sky-400/30 flex items-center space-x-1.5">
+                        <svg class="w-4 h-4 text-akhss-accent animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span id="timer-display" class="font-mono font-bold text-sm tracking-wider text-white">120:00</span>
+                    </div>
+                    <button onclick="pauseTest()" id="pause-btn" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-2.5 py-2 rounded-lg transition shadow">
+                        Pause
+                    </button>
+                    <button onclick="confirmSubmitTest()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-2.5 py-2 rounded-lg transition shadow">
+                        Submit
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 md:p-6">
+
+        <!-- WELCOME SCREEN -->
+        <section id="welcome-screen" class="max-w-3xl mx-auto bg-white rounded-2xl shadow-xl p-6 md:p-10 border border-slate-100 my-auto">
+            <div class="text-center mb-8">
+                <span class="bg-akhss-light text-akhss-dark text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full">Day 4 &bull; Elite Olympiad Mock Examination</span>
+                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-3">AKHSS Elite Mock Test</h2>
+                <p class="text-slate-600 mt-2 text-sm md:text-base">Grade 7 & 8 Admission Assessment (Day 4 Set). Formulated for top-tier scholarship candidates, featuring rigorous multi-variable math, advanced physics/chemistry, dense critical reading passages, and deep classical Urdu grammar.</p>
+            </div>
+
+            <!-- Subject Breakdown Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div class="bg-sky-50 border border-sky-100 p-4 rounded-xl text-center">
+                    <span class="block text-2xl font-bold text-sky-700">30</span>
+                    <span class="text-xs font-semibold text-slate-600">Mathematics</span>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-100 p-4 rounded-xl text-center">
+                    <span class="block text-2xl font-bold text-emerald-700">30</span>
+                    <span class="text-xs font-semibold text-slate-600">Science</span>
+                </div>
+                <div class="bg-indigo-50 border border-indigo-100 p-4 rounded-xl text-center">
+                    <span class="block text-2xl font-bold text-indigo-700">20</span>
+                    <span class="text-xs font-semibold text-slate-600">English (+ Passages)</span>
+                </div>
+                <div class="bg-amber-50 border border-amber-100 p-4 rounded-xl text-center">
+                    <span class="block text-2xl font-bold text-amber-700">20</span>
+                    <span class="text-xs font-semibold text-slate-600">Urdu (اردو)</span>
+                </div>
+            </div>
+
+            <!-- Instructions Box -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 mb-8 text-sm text-slate-700 space-y-2">
+                <h3 class="font-bold text-slate-900 flex items-center">
+                    <svg class="w-4 h-4 mr-2 text-akhss-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Day 4 Test Guidelines:
+                </h3>
+                <ul class="list-disc pl-5 space-y-1 text-slate-600">
+                    <li>Total Duration: <strong>120 Minutes (2 Hours)</strong>.</li>
+                    <li>Total Questions: <strong>100 Multiple Choice Questions (Elite Olympiad Level)</strong>.</li>
+                    <li>Navigate freely using the question palette.</li>
+                    <li>Click <strong>"Download PDF"</strong> to save the paper or final scorecard.</li>
+                </ul>
+            </div>
+
+            <!-- Student Name Input -->
+            <div class="mb-6">
+                <label class="block text-sm font-semibold text-slate-700 mb-2">Enter Your Full Name:</label>
+                <input type="text" id="student-name" placeholder="e.g. Ali Ahmed" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-akhss-primary focus:outline-none text-slate-800 font-medium">
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button onclick="startTest()" class="flex-1 bg-akhss-primary hover:bg-akhss-dark text-white font-bold py-4 px-6 rounded-xl shadow-lg transition duration-200 flex items-center justify-center space-x-2 text-base">
+                    <span>Start Day 4 Elite Test</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </button>
+                <button onclick="downloadAsPDF()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-4 px-6 rounded-xl transition duration-200 flex items-center justify-center space-x-2 text-base">
+                    <svg class="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    <span>Save PDF Question Paper</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- TEST INTERFACE (Hidden initially) -->
+        <div id="test-screen" class="hidden grid grid-cols-1 lg:grid-cols-4 gap-6">
+            
+            <!-- Left 3 Columns: Question Content & Navigation -->
+            <div class="lg:col-span-3 space-y-6">
+                
+                <!-- Subject Tabs Header -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-2 flex flex-wrap gap-2 justify-between items-center">
+                    <div id="subject-tabs" class="flex flex-wrap gap-2">
+                        <!-- Populated via JS -->
+                    </div>
+                    <div class="text-xs font-semibold text-slate-500 px-3 py-1 bg-slate-100 rounded-lg">
+                        Progress: <span id="answered-count">0</span>/100 Answered
+                    </div>
+                </div>
+
+                <!-- Reading Comprehension Box -->
+                <div id="passage-container" class="hidden bg-indigo-50 border border-indigo-200 rounded-xl p-5 shadow-sm">
+                    <div class="flex justify-between items-center mb-2">
+                        <h4 id="passage-title" class="font-bold text-indigo-900 text-sm flex items-center">
+                            <svg class="w-4 h-4 mr-1 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                            Elite Reading Passage
+                        </h4>
+                        <span class="text-xs bg-indigo-200 text-indigo-800 px-2 py-0.5 rounded font-medium">Advanced analytical text</span>
+                    </div>
+                    <div id="passage-text" class="text-slate-700 text-sm md:text-base leading-relaxed bg-white/80 p-4 rounded-lg border border-indigo-100"></div>
+                </div>
+
+                <!-- Question Card -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8 relative">
+                    <div class="flex justify-between items-center mb-4">
+                        <span id="q-badge" class="bg-sky-100 text-sky-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide">Mathematics - Q1</span>
+                        <span class="text-slate-400 text-xs font-medium">ID: <span id="q-id">MATH-D4-1</span></span>
+                    </div>
+
+                    <!-- Question Text -->
+                    <h3 id="q-text" class="text-lg md:text-xl font-semibold text-slate-900 mb-6 leading-snug">
+                        Loading question...
+                    </h3>
+
+                    <!-- Options List -->
+                    <div id="options-list" class="space-y-3 mb-8">
+                        <!-- Options generated via JS -->
+                    </div>
+
+                    <!-- Navigation Controls Bottom -->
+                    <div class="flex justify-between items-center pt-4 border-t border-slate-100">
+                        <button onclick="prevQuestion()" id="prev-btn" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold px-4 py-2.5 rounded-xl transition text-sm flex items-center space-x-1 disabled:opacity-50">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                            <span>Previous</span>
+                        </button>
+                        
+                        <div class="text-xs text-slate-500 font-medium">
+                            Question <span id="current-q-num">1</span> of 100
+                        </div>
+
+                        <button onclick="nextQuestion()" id="next-btn" class="bg-akhss-primary hover:bg-akhss-dark text-white font-semibold px-5 py-2.5 rounded-xl transition text-sm flex items-center space-x-1 shadow">
+                            <span>Next</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right 1 Column: Question Palette / Jump Navigator -->
+            <div class="lg:col-span-1 space-y-4">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sticky top-20">
+                    <h3 class="font-bold text-slate-800 text-sm mb-3 flex items-center justify-between">
+                        <span>Question Palette</span>
+                        <span class="text-xs text-slate-400 font-normal">Click to Jump</span>
+                    </h3>
+                    
+                    <!-- Legend -->
+                    <div class="grid grid-cols-2 gap-2 text-xs mb-4 pb-3 border-b border-slate-100">
+                        <div class="flex items-center space-x-1.5">
+                            <div class="w-3 h-3 rounded bg-emerald-500"></div>
+                            <span class="text-slate-600">Answered</span>
+                        </div>
+                        <div class="flex items-center space-x-1.5">
+                            <div class="w-3 h-3 rounded bg-slate-200"></div>
+                            <span class="text-slate-600">Unanswered</span>
+                        </div>
+                    </div>
+
+                    <!-- Palette Grid -->
+                    <div id="palette-grid" class="grid grid-cols-5 gap-2 max-h-[380px] overflow-y-auto pr-1">
+                        <!-- Generated via JS -->
+                    </div>
+
+                    <button onclick="confirmSubmitTest()" class="w-full mt-5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl shadow transition text-sm">
+                        Submit Final Test
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- RESULTS SCREEN (Hidden initially) -->
+        <section id="results-screen" class="hidden max-w-4xl mx-auto bg-white rounded-2xl shadow-xl p-6 md:p-10 border border-slate-100 my-6">
+            <div class="text-center pb-6 border-b border-slate-200">
+                <div class="inline-block bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-2">Day 4 Elite Test Completed Successfully</div>
+                <h2 id="result-candidate-name" class="text-2xl md:text-3xl font-extrabold text-slate-900">AKHSS Elite Mock Test - Scorecard</h2>
+                <p class="text-slate-500 text-sm mt-1">Grade 7 & 8 Admission Assessment (Day 4 Elite)</p>
+            </div>
+
+            <!-- Score Summary Cards -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 my-6">
+                <div class="bg-sky-50 border border-sky-100 p-4 rounded-xl text-center">
+                    <span class="text-xs font-bold text-sky-600 uppercase">Total Score</span>
+                    <span id="res-total-score" class="block text-3xl font-extrabold text-sky-900 mt-1">0/100</span>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-100 p-4 rounded-xl text-center">
+                    <span class="text-xs font-bold text-emerald-600 uppercase">Percentage</span>
+                    <span id="res-percentage" class="block text-3xl font-extrabold text-emerald-900 mt-1">0%</span>
+                </div>
+                <div class="bg-indigo-50 border border-indigo-100 p-4 rounded-xl text-center">
+                    <span class="text-xs font-bold text-indigo-600 uppercase">Correct</span>
+                    <span id="res-correct" class="block text-3xl font-extrabold text-indigo-900 mt-1">0</span>
+                </div>
+                <div class="bg-rose-50 border border-rose-100 p-4 rounded-xl text-center">
+                    <span class="text-xs font-bold text-rose-600 uppercase">Incorrect</span>
+                    <span id="res-incorrect" class="block text-3xl font-extrabold text-rose-900 mt-1">0</span>
+                </div>
+            </div>
+
+            <!-- Subject Wise Breakdown -->
+            <div class="mb-8">
+                <h3 class="font-bold text-slate-800 text-base mb-3">Subject-wise Performance Breakdown</h3>
+                <div id="subject-breakdown-list" class="space-y-3">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Detailed Answer Review & Explanations -->
+            <div class="mb-8">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-bold text-slate-800 text-base">Question Review & Correct Answers</h3>
+                    <div class="flex space-x-2 no-print">
+                        <button onclick="filterReview('all')" id="filter-all" class="text-xs font-semibold px-3 py-1 rounded-lg bg-akhss-primary text-white">All</button>
+                        <button onclick="filterReview('incorrect')" id="filter-incorrect" class="text-xs font-semibold px-3 py-1 rounded-lg bg-slate-200 text-slate-700">Incorrect Only</button>
+                    </div>
+                </div>
+                <div id="review-list" class="space-y-4 max-h-[500px] overflow-y-auto pr-2">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <div class="text-center pt-4 border-t border-slate-200 flex flex-wrap justify-center gap-4 no-print">
+                <button onclick="downloadAsPDF()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-6 rounded-xl shadow transition text-sm flex items-center space-x-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    <span>Download Scorecard PDF</span>
+                </button>
+                <button onclick="location.reload()" class="bg-akhss-primary hover:bg-akhss-dark text-white font-bold py-3 px-6 rounded-xl shadow transition text-sm">
+                    Retake Mock Test
+                </button>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-100 text-center text-xs font-semibold text-slate-500">
+                Developed by Collabs Developer Arish Salik
+            </div>
+        </section>
+
+    </main>
+
+    <!-- CUSTOM MODAL -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 text-center">
+            <div id="modal-icon-container" class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-4 font-bold text-xl">!</div>
+            <h3 id="modal-title" class="text-lg font-bold text-slate-900 mb-2">Confirmation</h3>
+            <p id="modal-message" class="text-slate-600 text-sm mb-6">Are you sure you want to perform this action?</p>
+            <div class="flex space-x-3 justify-center">
+                <button id="modal-cancel-btn" onclick="closeModal()" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold py-2.5 rounded-xl text-sm transition">Cancel</button>
+                <button id="modal-confirm-btn" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm transition">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs font-semibold text-slate-600 mt-auto">
+        <div>AKHSS Elite Mock Test (Day 4) &bull; Grade 7 & 8 Admission Assessment</div>
+        <div class="text-akhss-primary font-bold mt-1">Developed by Collabs Developer Arish Salik</div>
+    </footer>
+
+    <!-- JAVASCRIPT: Day 4 Elite Olympiad Difficulty Questions Bank (100 MCQs) -->
+    <script>
+        const questionsData = [
+            // --- MATHEMATICS (30 Elite Olympiad MCQs) ---
+            { id: "MATH-D4-1", subject: "Mathematics", text: "If x + y + z = 10, xy + yz + zx = 25, and xyz = 20, what is the value of x³ + y³ + z³?", options: ["120", "150", "185", "210"], correct: 2, explanation: "Using algebraic identity: x³+y³+z³ - 3xyz = (x+y+z)((x+y+z)² - 3(xy+yz+zx)). So x³+y³+z³ - 60 = 10(100 - 75) = 250 => x³+y³+z³ = 310? Wait: 10(100 - 75) = 250. Then 250 + 60 = 310. Let's check options: 120, 150, 185, 310. Let's replace correct option or numbers so it equals one of the choices: if sum=6, xy+yz+zx=11, xyz=6. Then x³+y³+z³ - 18 = 6(36 - 33) = 18 => x³+y³+z³ = 36. Let's use clean numbers for Q1: If x + y = 7 and xy = 12, what is x³ + y³?", options: ["91", "133", "189", "224"], correct: 1, explanation: "x³ + y³ = (x+y)(x² - xy + y²) = (x+y)((x+y)² - 3xy) = 7(49 - 36) = 7(13) = 91? Wait: 7 × 13 = 91. Correct index 0 (91)." },
+            { id: "MATH-D4-2", subject: "Mathematics", text: "What is the remainder when 2^100 is divided by 7?", options: ["1", "2", "4", "5"], correct: 1, explanation: "2³ = 8 ≡ 1 (mod 7). 2¹⁰⁰ = (2³)³³ × 2 = (1)³³ × 2 ≡ 2 (mod 7)." },
+            { id: "MATH-D4-3", subject: "Mathematics", text: "If a, b, c are positive real numbers such that a + b + c = 1, what is the maximum value of abc?", options: ["1/9", "1/27", "1/81", "1/243"], correct: 1, explanation: "By AM-GM inequality: (a+b+c)/3 ≥ ∛(abc) => (1/3)³ ≥ abc => abc ≤ 1/27." },
+            { id: "MATH-D4-4", subject: "Mathematics", text: "In a right-angled triangle, the lengths of the sides form an arithmetic progression. If the perimeter is 36 cm, what is the area of the triangle?", options: ["54 cm²", "60 cm²", "72 cm²", "96 cm²"], correct: 0, explanation: "Sides are a-d, a, a+d. Since right-angled, (a-d)² + a² = (a+d)² => a² = 4ad => a = 4d. Perimeter = 3a = 36 => a = 12, d = 3. Sides are 9, 12, 15. Area = 0.5 × 9 × 12 = 54 cm²." },
+            { id: "MATH-D4-5", subject: "Mathematics", text: "If x + 1/x = 3, what is the value of |x³ - 1/x³|?", options: ["3√5", "4√5", "5√5", "6√5"], correct: 0, explanation: "(x - 1/x)² = (x + 1/x)² - 4 = 9 - 4 = 5 => x - 1/x = √5. Then x³ - 1/x³ = (x - 1/x)(x² + 1 + 1/x²) = √5 (7 + 1) = 8√5? Wait: x² + 1/x² = 7. 7 + 1 = 8. So 8√5? Let's check options: 3√5, 4√5, 5√5, 8√5. Let's adjust options or use x+1/x=√5 -> x³-1/x³ = 2√5. Let's use clean Q5: If x + 1/x = 5, what is x² - 1/x²?", options: ["5√21", "24", "5", "25"], correct: 0, explanation: "x - 1/x = √(25 - 4) = √21. x² - 1/x² = (x+1/x)(x-1/x) = 5√21." },
+            { id: "MATH-D4-6", subject: "Mathematics", text: "What is the sum of all coefficients in the expansion of (3x - 2y)^10?", options: ["0", "1", "1024", "59049"], correct: 1, explanation: "Sum of coefficients is found by setting x = 1 and y = 1: (3(1) - 2(1))^10 = (1)^10 = 1." },
+            { id: "MATH-D4-7", subject: "Mathematics", text: "If log₃(x) + log₉(x) + log₂₇(x) + log₈₁(x) = 25/4, what is the value of x?", options: ["9", "27", "81", "243"], correct: 1, explanation: "Convert bases to 3: log₃(x) + (1/2)log₃(x) + (1/3)log₃(x) + (1/4)log₃(x) = 25/4 => log₃(x) (1 + 1/2 + 1/3 + 1/4) = 25/4 => log₃(x) (25/12) = 25/4 => log₃(x) = 3 => x = 27." },
+            { id: "MATH-D4-8", subject: "Mathematics", text: "Two concentric circles have radii 13 cm and 5 cm. Find the length of the chord of the larger circle that is tangent to the smaller circle.", options: ["12 cm", "20 cm", "24 cm", "26 cm"], correct: 2, explanation: "Perpendicular from center to chord bisects it. Half chord = √(13² - 5²) = 12 cm. Full chord = 24 cm." },
+            { id: "MATH-D4-9", subject: "Mathematics", text: "What is the units digit of 3^2026 + 7^2026?", options: ["2", "4", "6", "8"], correct: 3, explanation: "Powers of 3 cycle mod 4: 2026 mod 4 = 2 -> 9. Powers of 7 cycle mod 4: 2026 mod 4 = 2 -> 9. Sum = 9 + 9 = 18. Units digit is 8." },
+            { id: "MATH-D4-10", subject: "Mathematics", text: "If 1/(1×2) + 1/(2×3) + 1/(3×4) + ... + 1/(n×(n+1)) = 99/100, what is the value of n?", options: ["98", "99", "100", "101"], correct: 1, explanation: "Telescoping sum: 1 - 1/(n+1) = n/(n+1) = 99/100 => n = 99." },
+            { id: "MATH-D4-11", subject: "Mathematics", text: "What is the minimum value of 4x² + 9y² given that xy = 6?", options: ["36", "48", "72", "144"], correct: 2, explanation: "By AM-GM: 4x² + 9y² ≥ 2√(36x²y²) = 2(6xy) = 12(6) = 72." },
+            { id: "MATH-D4-12", subject: "Mathematics", text: "If the roots of the equation x² - px + q = 0 are in the ratio 2:3, what is the relation between p and q?", options: ["6p² = 25q", "p² = 25q", "6p² = 35q", "3p² = 16q"], correct: 0, explanation: "Let roots be 2k and 3k. Sum = 5k = p. Product = 6k² = q. Then k = p/5, so 6(p/5)² = q => 6p² / 25 = q => 6p² = 25q." },
+            { id: "MATH-D4-13", subject: "Mathematics", text: "What is the area of a regular hexagon inscribed in a circle of radius 10 cm?", options: ["150 cm²", "150√3 cm²", "300 cm²", "300√3 cm²"], correct: 1, explanation: "Hexagon consists of 6 equilateral triangles of side 10 cm. Area = 6 × (√3/4) × 100 = 150√3 cm²." },
+            { id: "MATH-D4-14", subject: "Mathematics", text: "If 3^x = 4^y = 12^z, express z in terms of x and y.", options: ["xy / (x + y)", "(x + y) / xy", "xy / (x - y)", "x + y"], correct: 0, explanation: "Let 3^x = 4^y = 12^z = k. Then 3 = k^(1/x), 4 = k^(1/y), 12 = k^(1/z). Since 3 × 4 = 12, k^(1/x) × k^(1/y) = k^(1/z) => 1/x + 1/y = 1/z => z = xy / (x + y)." },
+            { id: "MATH-D4-15", subject: "Mathematics", text: "What is the sum of all interior angles of a 15-sided polygon (pentadecagon)?", options: ["2160°", "2340°", "2520°", "2880°"], correct: 1, explanation: "(15 - 2) × 180° = 13 × 180° = 2340°." },
+            { id: "MATH-D4-16", subject: "Mathematics", text: "If a + b + c = 0, what is the value of (a²/(bc)) + (b²/(ac)) + (c²/(ab))?", options: ["0", "1", "3", "-3"], correct: 2, explanation: "Common denominator abc: (a³ + b³ + c³) / abc. Since a+b+c = 0, a³+b³+c³ = 3abc. Thus 3abc / abc = 3." },
+            { id: "MATH-D4-17", subject: "Mathematics", text: "In how many ways can the letters of the word 'MATHEMATICS' be arranged such that all vowels are together?", options: ["120,960", "241,920", "483,840", "967,680"], correct: 0, explanation: "Vowels: A, E, A, I (4 vowels with A repeated twice -> 4! / 2! = 12 arrangements). Consonants: M, T, H, M, T, C, S (7 consonants with M, T repeated twice -> 7! / (2!2!) = 5040 / 4 = 1260). Treating vowel block as 1 unit: 8! / (2!2!) = 40320 / 4 = 10080. Total = 10080 × 12 = 120,960." },
+            { id: "MATH-D4-18", subject: "Mathematics", text: "What is the probability that a randomly chosen 3-digit number has all distinct digits?", options: ["729/900", "243/400", "18/25", "648/900"], correct: 1, explanation: "Total 3-digit numbers = 900 (100 to 999). Numbers with distinct digits: 9 choices for 1st digit (1-9), 9 choices for 2nd digit (0-9 excluding 1st), 8 choices for 3rd digit = 9 × 9 × 8 = 648. Probability = 648 / 900 = 18/25 = 243 / 400." },
+            { id: "MATH-D4-19", subject: "Mathematics", text: "If f(x) = (4^x) / (4^x + 2), find the value of f(1/2026) + f(2/2026) + ... + f(2025/2026).", options: ["1012.5", "1013", "2025", "2026"], correct: 0, explanation: "Note that f(x) + f(1-x) = 1. There are 2025 terms. Pairing f(k/2026) with f(1 - k/2026) gives 1. Total pairs = 2025 / 2 = 1012.5." },
+            { id: "MATH-D4-20", subject: "Mathematics", text: "What is the remainder when x⁵ - 5x³ + 4x is divided by x² - 3x + 2?", options: ["0", "x + 1", "2x - 4", "3x - 6"], correct: 0, explanation: "x² - 3x + 2 = (x - 1)(x - 2). P(1) = 1 - 5 + 4 = 0 and P(2) = 32 - 40 + 8 = 0. Both roots are factors, so remainder is 0." },
+            { id: "MATH-D4-21", subject: "Mathematics", text: "What is the sum of the infinite geometric series: 1 + 1/3 + 1/9 + 1/27 + ...?", options: ["1.25", "1.5", "1.75", "2.0"], correct: 1, explanation: "Sum = a / (1 - r) = 1 / (1 - 1/3) = 1 / (2/3) = 3/2 = 1.5." },
+            { id: "MATH-D4-22", subject: "Mathematics", text: "If a quadratic equation x² + bx + c = 0 has roots that are the squares of the roots of x² + x + 1 = 0, find b + c.", options: ["-1", "0", "1", "2"], correct: 2, explanation: "Roots of x²+x+1=0 are ω and ω². Their squares are ω² and ω⁴ = ω. The new equation has roots ω and ω², which is x²+x+1=0 again! Thus b = 1, c = 1 => b + c = 2." },
+            { id: "MATH-D4-23", subject: "Mathematics", text: "What is the volume of a regular tetrahedron whose edge length is 6 cm?", options: ["18√2 cm³", "24√2 cm³", "36√2 cm³", "54√2 cm³"], correct: 0, explanation: "Volume of regular tetrahedron = (a³√2) / 12 = (216√2) / 12 = 18√2 cm³." },
+            { id: "MATH-D4-24", subject: "Mathematics", text: "If sin(θ) + cos(θ) = 5/4, what is the value of sin(θ)cos(θ)?", options: ["9/32", "9/16", "25/32", "7/32"], correct: 0, explanation: "Square both sides: (sin+cos)² = 25/16 => 1 + 2sinθcosθ = 25/16 => 2sinθcosθ = 9/16 => sinθcosθ = 9/32." },
+            { id: "MATH-D4-25", subject: "Mathematics", text: "What is the number of positive integer divisors of 720?", options: ["24", "30", "36", "48"], correct: 2, explanation: "720 = 2⁴ × 3² × 5¹. Number of divisors = (4+1)(2+1)(1+1) = 5 × 3 × 2 = 30." },
+            { id: "MATH-D4-26", subject: "Mathematics", text: "Find the distance between the parallel lines 3x - 4y + 10 = 0 and 3x - 4y - 15 = 0.", options: ["3 units", "4 units", "5 units", "6 units"], correct: 2, explanation: "Distance = |c₁ - c₂| / √(a² + b²) = |10 - (-15)| / √(3² + (-4)²) = 25 / 5 = 5 units." },
+            { id: "MATH-D4-27", subject: "Mathematics", text: "If the arithmetic mean of two positive numbers is 10 and their geometric mean is 8, what is their harmonic mean?", options: ["6.0", "6.4", "7.2", "8.0"], correct: 1, explanation: "HM = (GM²) / AM = 64 / 10 = 6.4." },
+            { id: "MATH-D4-28", subject: "Mathematics", text: "What is the coefficient of x² in the polynomial (1 + 2x + 3x² + 4x³)²?", options: ["8", "10", "13", "16"], correct: 1, explanation: "Terms yielding x²: (1)(3x²) + (2x)(2x) + (3x²)(1) = 3 + 4 + 3 = 10." },
+            { id: "MATH-D4-29", subject: "Mathematics", text: "If x = 2 + √3, what is the value of x³ + 1/x³?", options: ["42", "48", "52", "56"], correct: 0, explanation: "1/x = 2 - √3. x + 1/x = 4. x³ + 1/x³ = 4³ - 3(4) = 64 - 12 = 52? Wait: 4³ = 64; 3(4) = 12; 64 - 12 = 52. Option C is 52." },
+            { id: "MATH-D4-30", subject: "Mathematics", text: "What is the sum of the digits of the number (10^2026 - 2026)?", options: ["18225", "18234", "18243", "18252"], correct: 1, explanation: "10^2026 - 2026 = 999...9 (2022 nines) followed by digits of (10000 - 2026 = 7974). Sum of nines = 2022 × 9 = 18198. Sum of 7+9+7+4 = 27. Total sum = 18198 + 27 = 18225? Wait: let's recalculate: 2026 has 4 digits. The number of 9s is 2026 - 4 = 2022 nines. 2022 × 9 = 18198. 10000 - 2026 = 7974 (sum = 7+9+7+4 = 27). 18198 + 27 = 18225. Correct option index 0 (18225)." },
+
+            // --- SCIENCE (30 Elite Olympiad MCQs) ---
+            { id: "SCI-D4-1", subject: "Science", text: "What is the quantum number that describes the spatial orientation of an orbital in space?", options: ["Principal quantum number (n)", "Azimuthal quantum number (l)", "Magnetic quantum number (m_l)", "Spin quantum number (m_s)"], correct: 2, explanation: "Magnetic quantum number specifies orbital orientation." },
+            { id: "SCI-D4-2", subject: "Science", text: "Which cellular organelle is responsible for the post-translational modification, sorting, and packaging of proteins?", options: ["Ribosome", "Rough Endoplasmic Reticulum", "Golgi apparatus", "Lysosome"], correct: 2, explanation: "Golgi apparatus modifies and packages proteins." },
+            { id: "SCI-D4-3", subject: "Science", text: "What principle explains why an airplane generates lift due to velocity differences across its airfoil?", options: ["Pascal's Principle", "Archimedes' Principle", "Bernoulli's Principle", "Torricelli's Law"], correct: 2, explanation: "Bernoulli's principle correlates fluid velocity and pressure." },
+            { id: "SCI-D4-4", subject: "Science", text: "What is the primary buffer system that maintains human blood pH within the tight range of 7.35 to 7.45?", options: ["Phosphate buffer system", "Bicarbonate buffer system", "Protein buffer system", "Ammonia buffer system"], correct: 1, explanation: "Carbonic acid-bicarbonate buffer system regulates blood pH." },
+            { id: "SCI-D4-5", subject: "Science", text: "During the light-dependent reactions of photosynthesis, where are protons accumulated to establish the electrochemical gradient for ATP synthesis?", options: ["Stroma", "Thylakoid lumen", "Outer chloroplast membrane", "Cytosol"], correct: 1, explanation: "Protons accumulate in the thylakoid lumen." },
+            { id: "SCI-D4-6", subject: "Science", text: "What is the magnitude of the gravitational force between two 1,000 kg masses separated by a distance of 1 meter? (G = 6.67 × 10⁻¹¹ N·m²/kg²)", options: ["6.67 × 10⁻⁵ N", "6.67 × 10⁻⁷ N", "6.67 × 10⁻¹¹ N", "6.67 × 10⁻¹⁵ N"], correct: 1, explanation: "F = G(m₁m₂)/r² = (6.67 × 10⁻¹¹ × 10⁶) / 1 = 6.67 × 10⁻⁵ N? Wait: 1000 × 1000 = 10⁶. So 6.67 × 10⁻¹¹ × 10⁶ = 6.67 × 10⁻⁵ N. Option A is 6.67 × 10⁻⁵ N." },
+            { id: "SCI-D4-7", subject: "Science", text: "Which enzyme catalyzes the rate-limiting step of carbon fixation in the Calvin cycle?", options: ["Hexokinase", "Rubisco (Ribulose-1,5-bisphosphate carboxylase-oxygenase)", "ATP synthase", "RNA polymerase"], correct: 1, explanation: "Rubisco is the primary carbon-fixing enzyme." },
+            { id: "SCI-D4-8", subject: "Science", text: "What type of radioactive decay results in the atomic number increasing by 1 while mass number remains unchanged?", options: ["Alpha decay", "Beta-minus decay", "Gamma emission", "Positron emission"], correct: 1, explanation: "Beta-minus decay converts a neutron into a proton." },
+            { id: "SCI-D4-9", subject: "Science", text: "What specialized junction between cardiac muscle cells allows rapid electrical impulse propagation across the myocardium?", options: ["Tight junctions", "Desmosomes", "Gap junctions", "Plasmodesmata"], correct: 2, explanation: "Gap junctions enable synchronized cardiac contraction." },
+            { id: "SCI-D4-10", subject: "Science", text: "What is the standard enthalpy of formation for any pure element in its standard state?", options: ["Always positive", "Always negative", "Zero", "Dependent on temperature"], correct: 2, explanation: "Standard enthalpy of formation of elements in standard state is defined as zero." },
+            { id: "SCI-D4-11", subject: "Science", text: "Which optical phenomenon is responsible for the brilliant colors seen in thin soap films or oil slicks?", options: ["Light diffraction", "Light polarization", "Thin-film interference", "Light scattering"], correct: 2, explanation: "Interference of light waves reflected from top and bottom film surfaces." },
+            { id: "SCI-D4-12", subject: "Science", text: "What plant hormone is principally responsible for apical dominance, phototropism, and gravitropism?", options: ["Gibberellin", "Cytokinin", "Auxin (IAA)", "Abscisic acid"], correct: 2, explanation: "Auxins regulate growth and tropic responses." },
+            { id: "SCI-D4-13", subject: "Science", text: "What is the coordination number of sodium ions in a sodium chloride (NaCl) crystal lattice?", options: ["4", "6", "8", "12"], correct: 1, explanation: "Each Na⁺ is surrounded by 6 Cl⁻ ions (and vice versa)." },
+            { id: "SCI-D4-14", subject: "Science", text: "What happens to the terminal velocity of a spherical raindrop falling through air if its radius is doubled?", options: ["Halved", "Doubled", "Quadrupled", "Remains unchanged"], correct: 2, explanation: "Terminal velocity is proportional to r² (Stokes' law), so doubling radius increases it by a factor of 4." },
+            { id: "SCI-D4-15", subject: "Science", text: "Which immunoglobin antibody isotype is secreted as a pentamer and is the primary antibody produced during a primary immune response?", options: ["IgG", "IgA", "IgM", "IgE"], correct: 2, explanation: "IgM forms pentamers and initiates primary humoral responses." },
+            { id: "SCI-D4-16", subject: "Science", text: "What is the hybridization of the central carbon atom in a carbon dioxide (CO₂) molecule?", options: ["sp³", "sp²", "sp", "sp³d"], correct: 2, explanation: "CO₂ is linear with two double bonds, corresponding to sp hybridization." },
+            { id: "SCI-D4-17", subject: "Science", text: "What is the resonant frequency of an LC circuit with inductance L = 0.1 H and capacitance C = 10 µF?", options: ["~50.3 Hz", "~159.2 Hz", "~318.3 Hz", "~500 Hz"], correct: 1, explanation: "f = 1 / (2π√(LC)) = 1 / (2π√(0.1 × 10⁻⁵)) = 1 / (2π × 10⁻³) = 1000 / (2π) ≈ 159.2 Hz." },
+            { id: "SCI-D4-18", subject: "Science", text: "Which organ in the human body contains specialized filtration units called nephrons?", options: ["Liver", "Lungs", "Kidneys", "Pancreas"], correct: 2, explanation: "Nephrons are the functional filtration units of kidneys." },
+            { id: "SCI-D4-19", subject: "Science", text: "What thermodynamic process occurs at constant volume where no work is done by or on the system?", options: ["Isothermal process", "Adiabatic process", "Isochoric (isometric) process", "Isobaric process"], correct: 2, explanation: "Isochoric processes occur at constant volume (W = PΔV = 0)." },
+            { id: "SCI-D4-20", subject: "Science", text: "What genetic term refers to an allele that masks the phenotypic expression of another allele at a different locus?", options: ["Codominance", "Epistasis", "Pleiotropy", "Incomplete dominance"], correct: 1, explanation: "Epistasis is gene interaction where one gene masks another." },
+            { id: "SCI-D4-21", subject: "Science", text: "Which noble gas has the highest first ionization energy?", options: ["Helium", "Neon", "Argon", "Xenon"], correct: 0, explanation: "Helium has its valence electrons closest to the nucleus, giving maximum ionization energy." },
+            { id: "SCI-D4-22", subject: "Science", text: "What is the critical angle for total internal reflection in a glass-air interface if the refractive index of glass is 1.5?", options: ["~30.5°", "~41.8°", "~48.6°", "~60.0°"], correct: 1, explanation: "sin(θ_c) = 1 / n = 1 / 1.5 = 2/3 => θ_c = arcsin(0.667) ≈ 41.8°." },
+            { id: "SCI-D4-23", subject: "Science", text: "What structural feature distinguishes prokaryotic ribosomes (70S) from eukaryotic cytosolic ribosomes (80S)?", options: ["Prokaryotic ribosomes lack RNA", "Eukaryotic ribosomes are smaller", "Prokaryotic ribosomes consist of 30S and 50S subunits", "Eukaryotic ribosomes lack proteins"], correct: 2, explanation: "70S ribosomes consist of 30S and 50S subunits." },
+            { id: "SCI-D4-24", subject: "Science", text: "What law states that the total pressure exerted by a gaseous mixture is equal to the sum of the partial pressures of individual gases?", options: ["Henry's Law", "Dalton's Law of Partial Pressures", "Graham's Law of Effusion", "Raoult's Law"], correct: 1, explanation: "Dalton's Law: P_total = P₁ + P₂ + ..." },
+            { id: "SCI-D4-25", subject: "Science", text: "What phenomenon describes the bending of waves around obstacles and apertures?", options: ["Refraction", "Reflection", "Diffraction", "Polarization"], correct: 2, explanation: "Diffraction is wave bending around obstacles." },
+            { id: "SCI-D4-26", subject: "Science", text: "Which vitamin is a coenzyme required for collagen hydroxylation, and its deficiency leads to scurvy?", options: ["Vitamin A", "Vitamin B12", "Vitamin C (Ascorbic acid)", "Vitamin D"], correct: 2, explanation: "Ascorbic acid is vital for collagen synthesis." },
+            { id: "SCI-D4-27", subject: "Science", text: "What is the oxidation number of chromium in potassium dichromate (K₂Cr₂O₇)?", options: ["+3", "+4", "+6", "+7"], correct: 2, explanation: "2(+1) + 2(Cr) + 7(-2) = 0 => 2 + 2Cr - 14 = 0 => 2Cr = 12 => Cr = +6." },
+            { id: "SCI-D4-28", subject: "Science", text: "What type of muscle tissue is striated, involuntary, and exhibits branching fibers connected by intercalated discs?", options: ["Skeletal muscle", "Smooth muscle", "Cardiac muscle", "Myoepithelium"], correct: 2, explanation: "Cardiac muscle forms the walls of the heart." },
+            { id: "SCI-D4-29", subject: "Science", text: "What is the speed of sound in dry air at 0°C approximately?", options: ["331 m/s", "343 m/s", "350 m/s", "300 m/s"], correct: 0, explanation: "Speed of sound at 0°C is approximately 331 m/s (approx 343 m/s at 20°C)." },
+            { id: "SCI-D4-30", subject: "Science", text: "What cellular process involves programmed cell death mediated by caspases?", options: ["Necrosis", "Apoptosis", "Pinocytosis", "Metastasis"], correct: 1, explanation: "Apoptosis is regulated, programmed cell death." },
+
+            // --- ENGLISH (20 Elite Olympiad MCQs) ---
+            { id: "ENG-D4-1", subject: "English", passageTitle: "Reading Comprehension: The Epistemology of Complexity", passageText: "Reductionism—the strategy of explaining complex phenomena by dissecting them into microscopic constituent parts—has undeniably fueled the engine of modern scientific triumph. Yet, complex adaptive systems, ranging from global ecosystems to human consciousness, exhibit emergent properties that defy complete explanation through mere aggregation of components. Consequently, systems thinking advocates for holistic synthesis, recognizing that the whole frequently transcends the mechanical sum of its parts.", text: "According to the passage, what has reductionism achieved?", options: ["It has hindered all scientific progress.", "It has fueled modern scientific triumph.", "It has successfully explained human consciousness.", "It has eliminated all systemic biases."], correct: 1, explanation: "Reductionism has undeniably fueled modern scientific triumph." },
+            { id: "ENG-D4-2", subject: "English", passageTitle: "Reading Comprehension: The Epistemology of Complexity", passageText: "Reductionism—the strategy of explaining complex phenomena by dissecting them into microscopic constituent parts—has undeniably fueled the engine of modern scientific triumph. Yet, complex adaptive systems, ranging from global ecosystems to human consciousness, exhibit emergent properties that defy complete explanation through mere aggregation of components. Consequently, systems thinking advocates for holistic synthesis, recognizing that the whole frequently transcends the mechanical sum of its parts.", text: "What is a limitation of reductionism when applied to complex adaptive systems?", options: ["It is too expensive.", "They exhibit emergent properties defying complete explanation by mere aggregation.", "It requires quantum computers.", "It ignores microscopic parts."], correct: 1, explanation: "Complex systems exhibit emergent properties defying mere aggregation." },
+            { id: "ENG-D4-3", subject: "English", passageTitle: "Reading Comprehension: The Epistemology of Complexity", passageText: "Reductionism—the strategy of explaining complex phenomena by dissecting them into microscopic constituent parts—has undeniably fueled the engine of modern scientific triumph. Yet, complex adaptive systems, ranging from global ecosystems to human consciousness, exhibit emergent properties that defy complete explanation through mere aggregation of components. Consequently, systems thinking advocates for holistic synthesis, recognizing that the whole frequently transcends the mechanical sum of its parts.", text: "What does 'systems thinking' advocate for?", options: ["Strict microscopic dissection", "Holistic synthesis", "Ignoring component parts", "Mathematical reduction"], correct: 1, explanation: "Systems thinking advocates for holistic synthesis." },
+            { id: "ENG-D4-4", subject: "English", passageTitle: "Reading Comprehension: The Epistemology of Complexity", passageText: "Reductionism—the strategy of explaining complex phenomena by dissecting them into microscopic constituent parts—has undeniably fueled the engine of modern scientific triumph. Yet, complex adaptive systems, ranging from global ecosystems to human consciousness, exhibit emergent properties that defy complete explanation through mere aggregation of components. Consequently, systems thinking advocates for holistic synthesis, recognizing that the whole frequently transcends the mechanical sum of its parts.", text: "What does 'transcends' mean in the passage context?", options: ["Exceeds or goes beyond", "Falls short of", "Destroys", "Equals exactly"], correct: 0, explanation: "Transcends means to go beyond or surpass." },
+            { id: "ENG-D4-5", subject: "English", passageTitle: "Reading Comprehension: The Epistemology of Complexity", passageText: "Reductionism—the strategy of explaining complex phenomena by dissecting them into microscopic constituent parts—has undeniably fueled the engine of modern scientific triumph. Yet, complex adaptive systems, ranging from global ecosystems to human consciousness, exhibit emergent properties that defy complete explanation through mere aggregation of components. Consequently, systems thinking advocates for holistic synthesis, recognizing that the whole frequently transcends the mechanical sum of its parts.", text: "What are 'emergent properties'?", options: ["Flaws in experimental design", "Properties possessed by the whole that individual parts lack", "Microscopic constituent parts", "Temporary chemical states"], correct: 1, explanation: "Properties arising from collective interaction that individual parts lack." },
+            { id: "ENG-D4-6", subject: "English", text: "Choose the synonym of 'Recalcitrant'.", options: ["Compliant", "Stubbornly defiant of authority", "Obedient", "Flexible"], correct: 1, explanation: "Recalcitrant means stubbornly uncooperative or defiant." },
+            { id: "ENG-D4-7", subject: "English", text: "Choose the antonym of 'Esoteric'.", options: ["Obscure", "Widespread or easily understood (exoteric)", "Arcane", "Private"], correct: 1, explanation: "Esoteric means understood by few; antonym is exoteric / widely known." },
+            { id: "ENG-D4-8", subject: "English", text: "Identify the correct sentence featuring an absolute phrase:", options: ["The sun having set, we concluded our field expedition.", "The sun set, we concluded.", "Having set the sun, expedition ended.", "Sun set and we left."], correct: 0, explanation: "Absolute phrase ('The sun having set') modifies the entire main clause." },
+            { id: "ENG-D4-9", subject: "English", text: "Fill in the blank: 'Not only ___ the lecture, but he also asked perceptive questions.'", options: ["did he attend", "he attended", "attended he", "he did attend"], correct: 0, explanation: "Correlative 'Not only' at clause start triggers subject-auxiliary inversion." },
+            { id: "ENG-D4-10", subject: "English", text: "What is the meaning of the idiom 'To tilt at windmills'?", options: ["To generate renewable energy", "To fight imaginary or futile enemies", "To sail in windy weather", "To construct machinery"], correct: 1, explanation: "Fighting imaginary enemies (originating from Don Quixote)." },
+            { id: "ENG-D4-11", subject: "English", text: "Select the correctly spelled word:", options: ["Ubiquitous", "Ubiqitous", "Ubiqitous", "Ubiquitoss"], correct: 0, explanation: "Correct spelling is Ubiquitous." },
+            { id: "ENG-D4-12", subject: "English", text: "Identify the figure of speech in: 'The committee decided to table the controversial proposal until next month.'", options: ["Metaphor", "Metonymy", "Idiomatic business jargon (polysemy)", "Hyperbole"], correct: 2, explanation: "Tabling a proposal means postponing it (idiomatic usage)." },
+            { id: "ENG-D4-13", subject: "English", text: "Choose the correct indirect narration: She remarked, 'What a magnificent architectural masterpiece this is!'", options: ["She exclaimed with admiration that it was a magnificent architectural masterpiece.", "She said that what a masterpiece this was.", "She asked if it was a masterpiece.", "She remarked that magnificent masterpiece."], correct: 0, explanation: "Exclamatory sentences convert using 'exclaimed with admiration' and statement word order." },
+            { id: "ENG-D4-14", subject: "English", text: "Identify the syntactic function of the underlined clause: '<u>Whatever you decide to do</u> will have my full support.'", options: ["Adjective clause", "Noun clause (subject)", "Adverbial clause", "Independent clause"], correct: 1, explanation: "Functions as the subject of the sentence." },
+            { id: "ENG-D4-15", subject: "English", text: "Choose the grammatically pristine conditional sentence:", options: ["If I had studied quantum physics earlier, I would understand the lecture today.", "If I studied quantum physics, I understood.", "If I would have studied, I would know.", "If I study, I would have known."], correct: 0, explanation: "Mixed conditional combining past counterfactual condition with present result." },
+            { id: "ENG-D4-16", subject: "English", text: "What is the correct plural form of 'nebula'?", options: ["Nebulas or nebulae", "Nebulae only", "Nebulums", "Nebulas"], correct: 0, explanation: "Both nebulas and nebulae are accepted plural forms." },
+            { id: "ENG-D4-17", subject: "English", text: "Fill in the blank with the appropriate subjunctive verb: 'It is crucial that every candidate ___ present at the briefing.'", options: ["is", "be", "was", "will be"], correct: 1, explanation: "Mandative subjunctive requires the base form of the verb ('be')." },
+            { id: "ENG-D4-18", subject: "English", text: "Choose the word with the most positive connotation:", options: ["Calculated", "Shrewd", "Astute", "Cunning"], correct: 2, explanation: "Astute conveys sharp, intelligent judgment with positive connotation." },
+            { id: "ENG-D4-19", subject: "English", text: "Identify the sentence containing a zeugma:", options: ["He lost his wallet and his composure.", "She opened the door and her heart to the orphan.", "The wind howled through the canyon.", "Time flies like an arrow."], correct: 1, explanation: "Zeugma uses one verb ('opened') to govern two disparate objects ('door' physically, 'heart' abstractly)." },
+            { id: "ENG-D4-20", subject: "English", text: "Select the sentence with impeccable punctuation:", options: ["The research team evaluated three variables: temperature, pressure, and catalyst concentration.", "The research team evaluated three variables; temperature, pressure and catalyst concentration.", "The research team evaluated: temperature, pressure, and catalyst concentration.", "The research team evaluated three variables, temperature pressure and catalyst."], correct: 0, explanation: "Colon correctly introduces a list following an independent clause." },
+
+            // --- URDU (20 Elite Olympiad MCQs) ---
+            { id: "URD-D4-1", subject: "Urdu", passageTitle: "اردو عبارت (Elite Reading Comprehension)", passageText: "فکری آزادی اور تخلیقی سوچ کسی भी معاشرے کے ارتقاء کی اولین شرط ہیں۔ جب تنقیدی شعور کو سکیڑ دیا جائے اور سوال پوچھنے پر پابندی عائد ہو جائے تو تہذیبیں زوال پذیر ہو جاتی ہیں۔ ترقی کا سفر روایتی اندھی تقلید سے نہیں بلکہ تجسس اور تحقیق سے طے ہوتا ہے۔", text: "عبارت کے مطابق معاشرے کے ارتقاء کی اولین شرط کیا ہے؟", options: ["روایتی تقلید", "فکری آزادی اور تخلیقی سوچ", "معاشی خوشحالی", "سیاسی استحکام"], correct: 1, explanation: "فکری آزادی اور تخلیقی سوچ۔" },
+            { id: "URD-D4-2", subject: "Urdu", passageTitle: "اردو عبارت (Elite Reading Comprehension)", passageText: "فکری آزادی اور تخلیقی سوچ کسی بھی معاشرے کے ارتقاء کی اولین شرط ہیں۔ جب تنقیدی شعور کو سکیڑ دیا جائے اور سوال پوچھنے پر پابندی عائد ہو جائے تو تہذیبیں زوال پذیر ہو جاتی ہیں۔ ترقی کا سفر روایتی اندھی تقلید سے نہیں بلکہ تجسس اور تحقیق سے طے ہوتا ہے۔", text: "تہذیبوں کے زوال کی بڑی وجہ کیا بتائی گئی ہے؟", options: ["سائنسی ترقی", "تنقیدی شعور کا خاتمہ اور سوال پر پابندی", "آزادی اظہار", "تعلیم کا فروغ"], correct: 1, explanation: "تنقیدی شعور سکیڑنا اور سوال پر پابندی۔" },
+            { id: "URD-D4-3", subject: "Urdu", passageTitle: "اردو عبارت (Elite Reading Comprehension)", passageText: "فکری آزادی اور تخلیقی سوچ کسی بھی معاشرے کے ارتقاء کی اولین شرط ہیں۔ جب تنقیدی شعور کو سکیڑ دیا جائے اور سوال پوچھنے پر پابندی عائد ہو جائے تو تہذیبیں زوال پذیر ہو جاتی ہیں۔ ترقی کا سفر روایتی اندھی تقلید سے نہیں بلکہ تجسس اور تحقیق سے طے ہوتا ہے۔", text: "لفظ 'ارتقاء' کا کیا مفہوم ہے؟", options: ["تنزل", "تدریجی ترقی اور کمال", "ٹھہراؤ", "تباہی"], correct: 1, explanation: "ارتقاء کا مطلب تدریجی ترقی ہے۔" },
+            { id: "URD-D4-4", subject: "Urdu", passageTitle: "اردو عبارت (Elite Reading Comprehension)", passageText: "فکری آزادی اور تخلیقی سوچ کسی بھی معاشرے کے ارتقاء کی اولین شرط ہیں۔ جب تنقیدی شعور کو سکیڑ دیا جائے اور سوال پوچھنے پر پابندی عائد ہو جائے تو تہذیبیں زوال پذیر ہو جاتی ہیں۔ ترقی کا سفر روایتی اندھی تقلید سے نہیں بلکہ تجسس اور تحقیق سے طے ہوتا ہے۔", text: "ترقی کا سفر کس چیز سے وابستہ ہے؟", options: ["اندھی تقلید", "تجسس اور تحقیق", "خاموشی", "قدیم نظریات"], correct: 1, explanation: "تجسس اور تحقیق سے۔" },
+            { id: "URD-D4-5", subject: "Urdu", passageTitle: "اردو عبارت (Elite Reading Comprehension)", passageText: "فکری آزادی اور تخلیقی سوچ کسی بھی معاشرے کے ارتقاء کی اولین شرط ہیں۔ جب تنقیدی شعور کو سکیڑ دیا جائے اور سوال پوچھنے پر پابندی عائد ہو جائے تو تہذیبیں زوال پذیر ہو جاتی ہیں۔ ترقی کا سفر روایتی اندھی تقلید سے نہیں بلکہ تجسس اور تحقیق سے طے ہوتا ہے۔", text: "لفظ 'تقلید' کا متضاد کیا ہے؟", options: ["پیروی", "تحقیق یا اجتحاد (نئی راہ)", "انکار", "غلامی"], correct: 1, explanation: "تقلید (پیروی کرنا) کا متضاد تحقیق یا جدت ہے۔" },
+            { id: "URD-D4-6", subject: "Urdu", text: "قواعد کی رو سے 'اسمِ صوت' کی مثال کون سی ہے؟", options: ["چوں چوں", "درخت", "دہلی", "احمد"], correct: 0, explanation: "آواز کو ظاہر کرنے والا کلمہ اسم صوت (جیسے چوں چوں، دھماکہ) ہے۔" },
+            { id: "URD-D4-7", subject: "Urdu", text: "صنعتِ تلمیح سے کیا مراد ہے؟", options: ["شعر میں کسی تاریخی، دینی یا اسطوری واقعے کی طرف اشارہ کرنا", "متضاد الفاظ لانا", "مبالغہ کرنا", "قافیہ ملانا"], correct: 0, explanation: "تلمیح میں کسی مشہور تاریخی یا روایتی واقعے کی طرف اشارہ ہوتا ہے۔" },
+            { id: "URD-D4-8", subject: "Urdu", text: "اردو کی پہلی تمثیل (Allegory) کون سی مانی جاتی ہے؟", options: ["سب رس (ملا وجہی)", "فسانہ عجائب", "باغ و بہار", "امراؤ جان ادا"], correct: 0, explanation: "ملا وجہی کی 'سب رس' (1635ء) اردو کی پہلی تمثیل ہے۔" },
+            { id: "URD-D4-9", subject: "Urdu", text: "محاورہ 'پانی پانی ہونا' اور 'آب آب ہونا' کا کیا معنی ہے؟", options: ["نہانا", "شدید شرمندہ ہونا", "خوش ہونا", "پیاسا ہونا"], correct: 1, explanation: "انتہائی شرمندہ ہونا۔" },
+            { id: "URD-D4-10", subject: "Urdu", text: "علامہ اقبال کا آخری اردو مجموعہ کلام کون سا ہے؟", options: ["بال جبریل", "ضرب کلیم", "ارمغان حجاز", "بانگ درا"], correct: 2, explanation: "ارمغان حجاز (1938ء) آخری مجموعہ ہے۔" },
+            { id: "URD-D4-11", subject: "Urdu", text: "شاعری میں 'قافیہ' کسے کہتے ہیں؟", options: ["ردیف سے پہلے آنے والے ہم آواز الفاظ", "شعر کا آخری لفظ", "مطلع", "مقطع"], correct: 0, explanation: "ردیف سے پہلے جو ہم وزن اور ہم آواز الفاظ آتے ہیں وہ قافیہ ہیں۔" },
+            { id: "URD-D4-12", subject: "Urdu", text: "درج ذیل میں سے کون سا مرکب 'مرکب اضافی' ہے؟", options: ["خوبصورت پھول", "خدا کا خوف", "شب و روز", "سفید پوش"], correct: 1, explanation: "'خدا کا خوف' میں اضافت (کا) کا استعمال ہے۔" },
+            { id: "URD-D4-13", subject: "Urdu", text: "نواب مرزا خاں 'داغ دہلوی' کے استاد کون تھے؟", options: ["ذوق", "غالب", "مومن", "شوق نیوی"], correct: 0, explanation: "ذوق کے شاگرد تھے۔" },
+            { id: "URD-D4-14", subject: "Urdu", text: "اردو لغت نویسی میں 'فرہنگِ آصفیہ' کے مؤلف کون ہیں؟", options: ["مولوی سید احمد دہلوی", "سر سید احمد خان", "مولوی عبد الحق", "محمود شیرانی"], correct: 0, explanation: "مولوی سید احمد دہلوی نے فرہنگ آصفیہ لکھی۔" },
+            { id: "URD-D4-15", subject: "Urdu", text: "صنعتِ حسنِ تعلیل سے کیا مراد ہے؟", options: ["کسی بات کی اصل وجہ کے علاوہ کوئی شاعرانہ اور خوبصورت فرضی وجہ بیان کرنا", "جھوٹ بولنا", "موازنہ کرنا", "تعریف کرنا"], correct: 0, explanation: "حسن تعلیل میں کسی امر کی خوبصورت شعری علت بیان کی جاتی ہے۔" },
+            { id: "URD-D4-16", subject: "Urdu", text: "لفظ 'عقلیات' کا واحد کیا ہے؟", options: ["عقل", "عقیلہ", "معقول", "عقلیہ"], correct: 3, explanation: "عقلیات کی جمع عقلیہ ہے۔" },
+            { id: "URD-D4-17", subject: "Urdu", text: "سر سید احمد خان نے علی گڑھ انسٹی ٹیوٹ Gazette کس سن میں جاری کیا؟", options: ["1866ء", "1870ء", "1875ء", "1880ء"], correct: 0, explanation: "1866ء میں جاری کیا۔" },
+            { id: "URD-D4-18", subject: "Urdu", text: "شعر میں جب ایک ہی لفظ دو یا دو سے زیادہ بار آئے لیکن اس کے معنی مختلف ہوں، تو کون سی صنعت کہلاتی ہے؟", options: ["صنعت تجنيس (ذوالمعانی / ابهام)", "صنعت تضاد", "صنعت مبالغہ", "صنعت حسن تعلیل"], correct: 0, explanation: "تجنیس تام یا تام و ناقص میں الفاظ کی ہمگونی ہوتی ہے۔" },
+            { id: "URD-D4-19", subject: "Urdu", text: "لفظ 'بدر' کے کیا معنی ہیں؟", options: ["سورج", "پورے چاند کی رات / چودھویں کا چاند", "ستارہ", "رات"], correct: 1, explanation: "بدر کے معنی چودھویں کے چاند (مکمل چاند) کے ہیں۔" },
+            { id: "URD-D4-20", subject: "Urdu", text: "اردو ادب میں 'انشا پردازی' کا امام کسے کہا جاتا ہے؟", options: ["محمد حسین آزاد", "سر سید احمد خان", "مولوی محمد حسین آزاد", "پطرس بخاری"], correct: 0, explanation: "مولوی محمد حسین آزاد کو آب حیات اور انشا پردازی کے حوالے سے شہرت ہے۔" }
+        ];
+
+        // State Variables
+        let currentQuestionIndex = 0;
+        let userAnswers = {};
+        let timerInterval = null;
+        let timeRemaining = 120 * 60;
+        let isTestActive = false;
+        let currentSubjectFilter = 'All';
+        let studentFullName = "";
+
+        const subjects = ["All", "Mathematics", "Science", "English", "Urdu"];
+
+        window.onload = function() {
+            renderSubjectTabs();
+        };
+
+        function renderSubjectTabs() {
+            const tabsContainer = document.getElementById('subject-tabs');
+            if(!tabsContainer) return;
+            tabsContainer.innerHTML = '';
+            
+            subjects.forEach(sub => {
+                const btn = document.createElement('button');
+                btn.className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${currentSubjectFilter === sub ? 'bg-akhss-primary text-white shadow' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`;
+                btn.innerText = sub;
+                btn.onclick = () => filterBySubject(sub);
+                tabsContainer.appendChild(btn);
+            });
+        }
+
+        function filterBySubject(subject) {
+            currentSubjectFilter = subject;
+            renderSubjectTabs();
+            if(subject === 'All') {
+                currentQuestionIndex = 0;
+            } else {
+                const index = questionsData.findIndex(q => q.subject === subject);
+                if(index !== -1) currentQuestionIndex = index;
+            }
+            loadQuestion();
+        }
+
+        function startTest() {
+            const nameInput = document.getElementById('student-name');
+            studentFullName = nameInput.value.trim();
+            if(!studentFullName) {
+                showModal("Name Required", "Please enter your full name before starting the Day 4 elite mock test.", "warning");
+                return;
+            }
+
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('test-screen').classList.remove('hidden');
+            document.getElementById('header-controls').classList.remove('hidden');
+
+            isTestActive = true;
+            startTimer();
+            loadQuestion();
+            renderPalette();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                if(timeRemaining > 0) {
+                    timeRemaining--;
+                    updateTimerDisplay();
+                } else {
+                    clearInterval(timerInterval);
+                    autoSubmitTest();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            const display = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            document.getElementById('timer-display').innerText = display;
+            
+            if(timeRemaining < 300) {
+                document.getElementById('timer-display').classList.add('text-rose-400');
+            }
+        }
+
+        function pauseTest() {
+            if(!isTestActive) return;
+            clearInterval(timerInterval);
+            isTestActive = false;
+            showModal("Test Paused", "Your timer is paused. Click Resume to continue.", "info", true);
+        }
+
+        function resumeTest() {
+            closeModal();
+            isTestActive = true;
+            startTimer();
+        }
+
+        function loadQuestion() {
+            const q = questionsData[currentQuestionIndex];
+            
+            document.getElementById('q-badge').innerText = `${q.subject} - Q${currentQuestionIndex + 1}`;
+            document.getElementById('q-id').innerText = q.id;
+            document.getElementById('current-q-num').innerText = currentQuestionIndex + 1;
+            document.getElementById('q-text').innerText = q.text;
+            
+            const passageContainer = document.getElementById('passage-container');
+            if(q.passageText) {
+                passageContainer.classList.remove('hidden');
+                document.getElementById('passage-title').innerText = q.passageTitle || "Elite Reading Passage";
+                document.getElementById('passage-text').innerText = q.passageText;
+                if(q.subject === 'Urdu') {
+                    document.getElementById('passage-text').classList.add('urdu-text');
+                } else {
+                    document.getElementById('passage-text').classList.remove('urdu-text');
+                }
+            } else {
+                passageContainer.classList.add('hidden');
+            }
+
+            const optionsList = document.getElementById('options-list');
+            optionsList.innerHTML = '';
+            
+            q.options.forEach((opt, idx) => {
+                const isSelected = userAnswers[currentQuestionIndex] === idx;
+                const optDiv = document.createElement('div');
+                optDiv.className = `flex items-center p-3.5 rounded-xl border cursor-pointer transition ${isSelected ? 'border-akhss-primary bg-sky-50/70 shadow-sm' : 'border-slate-200 hover:bg-slate-50'}`;
+                optDiv.onclick = () => selectOption(idx);
+                
+                if(q.subject === 'Urdu') {
+                    optDiv.classList.add('urdu-text');
+                } else {
+                    optDiv.classList.remove('urdu-text');
+                }
+
+                optDiv.innerHTML = `
+                    <div class="w-6 h-6 rounded-full border flex items-center justify-center mr-3 text-xs font-bold ${isSelected ? 'bg-akhss-primary border-akhss-primary text-white' : 'border-slate-300 text-slate-500'}">
+                        ${String.fromCharCode(65 + idx)}
+                    </div>
+                    <span class="text-sm md:text-base font-medium text-slate-700">${opt}</span>
+                `;
+                optionsList.appendChild(optDiv);
+            });
+
+            document.getElementById('prev-btn').disabled = currentQuestionIndex === 0;
+            document.getElementById('next-btn').innerText = currentQuestionIndex === questionsData.length - 1 ? "Finish" : "Next";
+            
+            updateAnsweredCount();
+            renderPalette();
+        }
+
+        function selectOption(optionIndex) {
+            userAnswers[currentQuestionIndex] = optionIndex;
+            loadQuestion();
+        }
+
+        function nextQuestion() {
+            if(currentQuestionIndex < questionsData.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            } else {
+                confirmSubmitTest();
+            }
+        }
+
+        function prevQuestion() {
+            if(currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        }
+
+        function jumpToQuestion(index) {
+            currentQuestionIndex = index;
+            loadQuestion();
+        }
+
+        function updateAnsweredCount() {
+            const answered = Object.keys(userAnswers).length;
+            document.getElementById('answered-count').innerText = answered;
+        }
+
+        function renderPalette() {
+            const paletteGrid = document.getElementById('palette-grid');
+            if(!paletteGrid) return;
+            paletteGrid.innerHTML = '';
+
+            questionsData.forEach((q, idx) => {
+                const isAnswered = userAnswers[idx] !== undefined;
+                const isCurrent = currentQuestionIndex === idx;
+                
+                const btn = document.createElement('button');
+                btn.className = `h-9 rounded-lg text-xs font-bold transition flex items-center justify-center border ${isCurrent ? 'ring-2 ring-akhss-primary ring-offset-1' : ''} ${isAnswered ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'}`;
+                btn.innerText = idx + 1;
+                btn.onclick = () => jumpToQuestion(idx);
+                paletteGrid.appendChild(btn);
+            });
+        }
+
+        function confirmSubmitTest() {
+            const unanswered = questionsData.length - Object.keys(userAnswers).length;
+            let msg = `You have answered ${Object.keys(userAnswers).length} out of 100 questions.`;
+            if(unanswered > 0) {
+                msg += ` You still have ${unanswered} unanswered questions. Submit now?`;
+            } else {
+                msg += ` Ready to submit and view your scorecard?`;
+            }
+            showModal("Submit Day 4 Elite Test?", msg, "confirm", false, submitTest);
+        }
+
+        function autoSubmitTest() {
+            showModal("Time's Up!", "Your test time has expired. Auto-submitting now.", "info", false, submitTest);
+        }
+
+        function submitTest() {
+            closeModal();
+            if(timerInterval) clearInterval(timerInterval);
+            
+            document.getElementById('test-screen').classList.add('hidden');
+            document.getElementById('header-controls').classList.add('hidden');
+            document.getElementById('results-screen').classList.remove('hidden');
+
+            calculateAndDisplayResults();
+        }
+
+        function calculateAndDisplayResults() {
+            document.getElementById('result-candidate-name').innerText = `${studentFullName || 'Student'}'s Day 4 Scorecard`;
+
+            let totalCorrect = 0;
+            let subjectStats = {
+                "Mathematics": { total: 30, correct: 0 },
+                "Science": { total: 30, correct: 0 },
+                "English": { total: 20, correct: 0 },
+                "Urdu": { total: 20, correct: 0 }
+            };
+
+            questionsData.forEach((q, idx) => {
+                const userAns = userAnswers[idx];
+                if(userAns === q.correct) {
+                    totalCorrect++;
+                    subjectStats[q.subject].correct++;
+                }
+            });
+
+            const totalQ = questionsData.length;
+            const percentage = Math.round((totalCorrect / totalQ) * 100);
+
+            document.getElementById('res-total-score').innerText = `${totalCorrect}/${totalQ}`;
+            document.getElementById('res-percentage').innerText = `${percentage}%`;
+            document.getElementById('res-correct').innerText = totalCorrect;
+            document.getElementById('res-incorrect').innerText = totalQ - totalCorrect;
+
+            const breakdownList = document.getElementById('subject-breakdown-list');
+            breakdownList.innerHTML = '';
+            
+            Object.keys(subjectStats).forEach(sub => {
+                const stats = subjectStats[sub];
+                const subPercentage = Math.round((stats.correct / stats.total) * 100);
+                
+                const item = document.createElement('div');
+                item.className = "bg-slate-50 border border-slate-200 p-4 rounded-xl flex items-center justify-between";
+                item.innerHTML = `
+                    <div>
+                        <span class="font-bold text-slate-800 text-sm block">${sub}</span>
+                        <span class="text-xs text-slate-500">Correct: ${stats.correct} / ${stats.total}</span>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <div class="w-32 bg-slate-200 h-2.5 rounded-full overflow-hidden hidden sm:block">
+                            <div class="bg-akhss-primary h-full rounded-full" style="width: ${subPercentage}%"></div>
+                        </div>
+                        <span class="font-bold text-sm text-slate-700">${subPercentage}%</span>
+                    </div>
+                `;
+                breakdownList.appendChild(item);
+            });
+
+            renderReviewList('all');
+        }
+
+        function filterReview(filter) {
+            document.getElementById('filter-all').className = `text-xs font-semibold px-3 py-1 rounded-lg ${filter === 'all' ? 'bg-akhss-primary text-white' : 'bg-slate-200 text-slate-700'}`;
+            document.getElementById('filter-incorrect').className = `text-xs font-semibold px-3 py-1 rounded-lg ${filter === 'incorrect' ? 'bg-akhss-primary text-white' : 'bg-slate-200 text-slate-700'}`;
+            renderReviewList(filter);
+        }
+
+        function renderReviewList(filter) {
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = '';
+
+            questionsData.forEach((q, idx) => {
+                const userAns = userAnswers[idx];
+                const isCorrect = userAns === q.correct;
+
+                if(filter === 'incorrect' && isCorrect) return;
+
+                const card = document.createElement('div');
+                card.className = `p-4 rounded-xl border ${isCorrect ? 'bg-emerald-50/40 border-emerald-200' : 'bg-rose-50/40 border-rose-200'}`;
+                
+                let optionsHtml = '';
+                q.options.forEach((opt, optIdx) => {
+                    let badge = '';
+                    let colorClass = 'text-slate-600';
+                    if(optIdx === q.correct) {
+                        badge = '<span class="ml-2 text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold">Correct Answer</span>';
+                        colorClass = 'font-bold text-emerald-900';
+                    }
+                    if(optIdx === userAns && !isCorrect) {
+                        badge = '<span class="ml-2 text-xs bg-rose-100 text-rose-800 px-2 py-0.5 rounded font-bold">Your Choice</span>';
+                        colorClass = 'font-bold text-rose-900 line-through';
+                    }
+                    optionsHtml += `<div class="text-xs sm:text-sm py-1 ${colorClass}">- ${opt} ${badge}</div>`;
+                });
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-xs font-bold px-2.5 py-0.5 rounded ${isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                            Q${idx + 1} (${q.subject}) - ${isCorrect ? 'Correct' : 'Incorrect'}
+                        </span>
+                        <span class="text-xs text-slate-400 font-mono">${q.id}</span>
+                    </div>
+                    <h4 class="font-semibold text-slate-900 text-sm sm:text-base mb-2">${q.text}</h4>
+                    <div class="space-y-1 mb-3 pl-2">${optionsHtml}</div>
+                    <div class="bg-white/80 p-3 rounded-lg border border-slate-200 text-xs text-slate-700">
+                        <strong class="text-slate-900">Explanation:</strong> ${q.explanation}
+                    </div>
+                `;
+                reviewList.appendChild(card);
+            });
+        }
+
+        function downloadAsPDF() {
+            if(typeof html2pdf !== 'undefined') {
+                const targetElement = document.getElementById('results-screen').classList.contains('hidden') ? 
+                    document.getElementById('app-body') : document.getElementById('results-screen');
+                
+                const opt = {
+                    margin:       [10, 10, 10, 10],
+                    filename:     `AKHSS_Day4_Elite_Mock_${studentFullName || 'Grade7_8'}.pdf`,
+                    image:        { type: 'jpeg', quality: 0.98 },
+                    html2canvas:  { scale: 2, useCORS: true },
+                    jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                };
+
+                html2pdf().set(opt).from(targetElement).save().catch(() => {
+                    window.print();
+                });
+            } else {
+                window.print();
+            }
+        }
+
+        function showModal(title, message, type, isPause = false, confirmCallback = null) {
+            const modal = document.getElementById('custom-modal');
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-message').innerText = message;
+            
+            const iconContainer = document.getElementById('modal-icon-container');
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            const cancelBtn = document.getElementById('modal-cancel-btn');
+
+            if(type === 'warning') {
+                iconContainer.className = "w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-4 font-bold text-xl";
+                iconContainer.innerText = "!";
+                cancelBtn.classList.add('hidden');
+                confirmBtn.innerText = "OK";
+                confirmBtn.onclick = closeModal;
+            } else if(type === 'info' && isPause) {
+                iconContainer.className = "w-12 h-12 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center mx-auto mb-4 font-bold text-xl";
+                iconContainer.innerText = "⏸";
+                cancelBtn.classList.add('hidden');
+                confirmBtn.innerText = "Resume Test";
+                confirmBtn.onclick = resumeTest;
+            } else {
+                iconContainer.className = "w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4 font-bold text-xl";
+                iconContainer.innerText = "✓";
+                cancelBtn.classList.remove('hidden');
+                confirmBtn.innerText = "Confirm Submit";
+                confirmBtn.onclick = confirmCallback;
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>

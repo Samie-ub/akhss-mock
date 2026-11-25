@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AKHSS Mock Test - Day 2</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- html2pdf for PDF export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap');
+    
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .font-urdu {
+      font-family: 'Noto Nastaliq Urdu', serif;
+      direction: rtl;
+      text-align: right;
+      line-height: 2.3;
+    }
+    
+    @media print {
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      body { background: white !important; color: black !important; }
+      .card-print { border: 1px solid #cbd5e1 !important; box-shadow: none !important; page-break-inside: avoid; }
+    }
+
+    /* Custom Scrollbar for palette */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 font-sans text-slate-800 min-h-screen flex flex-col selection:bg-teal-700 selection:text-white"><nav class="practice-nav" aria-label="Practice library"><a href="../index.html" onclick="return confirm('Return to the library? Your current attempt may be lost.')">← All tests</a><strong>Day 2</strong><span>AKHSS Practice</span></nav><style>.practice-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#193f35;color:white;font:14px system-ui,sans-serif}.practice-nav a{color:white;text-decoration:none;padding:6px 0}.practice-nav span{opacity:.7;font-size:12px}@media print{.practice-nav{display:none!important}}</style>
+
+  <!-- TOP HEADER -->
+  <header class="bg-teal-950 text-white shadow-lg sticky top-0 z-50 no-print border-b border-teal-800">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-4">
+      <div>
+        <h1 class="text-xl font-bold tracking-wide text-white">AKHSS Mock Test - Day 2</h1>
+        <p class="text-xs text-teal-300">Grade 7 & 8 Level • Advanced Practice Series</p>
+      </div>
+
+      <!-- TIMER & ACTION BUTTONS -->
+      <div id="testNavControls" class="flex flex-wrap items-center gap-3">
+        <div class="bg-teal-900 border border-teal-700 px-3 py-1.5 rounded-lg flex items-center gap-2">
+          <span class="text-xs text-teal-300 font-medium uppercase tracking-wider">Timer:</span>
+          <span id="timerDisplay" class="font-mono text-lg font-bold text-amber-300">120:00</span>
+          <button id="pauseBtn" onclick="toggleTimer()" class="text-xs bg-teal-800 hover:bg-teal-700 text-teal-200 px-2 py-0.5 rounded transition">Pause</button>
+        </div>
+        <button onclick="exportToPDF()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 shadow transition">
+          📄 Save PDF
+        </button>
+        <button onclick="submitTestPrompt()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-1.5 rounded-lg text-xs font-bold shadow transition">
+          Submit Test
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-grow max-w-7xl w-full mx-auto p-4 md:p-6" id="appContent">
+
+    <!-- TEST VIEW -->
+    <div id="testView" class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+      
+      <!-- QUESTIONS AREA -->
+      <div class="lg:col-span-3 space-y-6">
+        
+        <!-- Subject Filter Tabs -->
+        <div class="bg-white p-2.5 rounded-xl shadow-sm border border-slate-200 flex flex-wrap gap-2 no-print" id="subjectTabs">
+          <button onclick="filterSubject('all')" class="tab-btn bg-teal-900 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">All (100)</button>
+          <button onclick="filterSubject('Math')" class="tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">Math (30)</button>
+          <button onclick="filterSubject('Science')" class="tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">Science (30)</button>
+          <button onclick="filterSubject('English')" class="tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">English (20)</button>
+          <button onclick="filterSubject('Urdu')" class="tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">Urdu (20)</button>
+        </div>
+
+        <!-- Question List Render Container -->
+        <div id="questionsContainer" class="space-y-4"></div>
+      </div>
+
+      <!-- SIDEBAR QUESTION PALETTE -->
+      <div class="no-print">
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 sticky top-20 space-y-4">
+          <div class="flex justify-between items-center border-b pb-2">
+            <h4 class="font-bold text-slate-800 text-sm">Question Navigator</h4>
+            <span id="answeredCountBadge" class="text-xs bg-teal-100 text-teal-800 font-bold px-2 py-0.5 rounded-full">0/100</span>
+          </div>
+          <div class="grid grid-cols-5 gap-1.5 max-h-[55vh] overflow-y-auto p-1" id="questionPalette"></div>
+          <div class="text-xs space-y-1.5 text-slate-500 border-t pt-3">
+            <div class="flex items-center gap-2"><span class="w-3 h-3 bg-teal-700 rounded"></span> Answered</div>
+            <div class="flex items-center gap-2"><span class="w-3 h-3 bg-slate-200 rounded"></span> Unanswered</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS / SCORECARD VIEW -->
+    <div id="resultsView" class="hidden space-y-6">
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 text-center space-y-4 card-print">
+        <div class="inline-block bg-teal-50 border border-teal-200 px-3 py-1 rounded-full text-xs font-bold text-teal-900">
+          Official Scorecard
+        </div>
+        <h2 class="text-2xl font-bold text-slate-900">AKHSS Mock Test - Day 2 Evaluation</h2>
+        <p class="text-sm text-slate-500">Grade 7 & 8 Level • Advanced Practice Series</p>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-2xl mx-auto py-2">
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <p class="text-xs text-slate-500 font-medium">Total Score</p>
+            <p id="scoreText" class="text-2xl font-black text-teal-950">0 / 100</p>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <p class="text-xs text-slate-500 font-medium">Percentage</p>
+            <p id="percentText" class="text-2xl font-black text-teal-700">0%</p>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <p class="text-xs text-slate-500 font-medium">Correct Answers</p>
+            <p id="correctCount" class="text-2xl font-black text-emerald-600">0</p>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <p class="text-xs text-slate-500 font-medium">Incorrect / Unanswered</p>
+            <p id="incorrectCount" class="text-2xl font-black text-rose-600">0</p>
+          </div>
+        </div>
+
+        <div class="flex justify-center gap-3 no-print pt-2">
+          <button onclick="exportToPDF()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 px-4 py-2 rounded-lg text-xs font-bold shadow">
+            📄 Save Scorecard & Solution PDF
+          </button>
+          <button onclick="location.reload()" class="bg-teal-900 hover:bg-teal-800 text-white px-4 py-2 rounded-lg text-xs font-bold shadow">
+            🔄 Retake Day 2 Test
+          </button>
+        </div>
+      </div>
+
+      <!-- DETAILED ANSWER REVIEW SECTION -->
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4 card-print">
+        <h3 class="text-lg font-bold text-slate-800 border-b pb-3">Detailed Solutions & Step-by-Step Explanations</h3>
+        <div id="reviewContainer" class="space-y-4"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 mt-auto py-4 text-center text-xs text-slate-600 font-semibold">
+    AKHSS Mock Test — Developed by Collabs Developer Arish Salik
+  </footer>
+
+  <!-- SCRIPT ENGINE & FULL 100 MCQs QUESTION BANK -->
+  <script>
+    // Exact Day 2 Question Dataset (100 Unique Questions)
+    const rawQuestions = [
+      // ==========================================
+      // MATHEMATICS (Q1 - Q30)
+      // ==========================================
+      {
+        num: 1, subject: "Math",
+        text: "If 3<sup>x + 2</sup> = 81<sup>x - 1</sup>, find the value of x.",
+        options: ["x = 2", "x = 3", "x = 4", "x = 1"],
+        correct: 0,
+        exp: "Rewrite 81 as 3⁴: 3<sup>x+2</sup> = (3⁴)<sup>x-1</sup> ⇒ 3<sup>x+2</sup> = 3<sup>4x-4</sup>. Equating exponents: x + 2 = 4x - 4 ⇒ 3x = 6 ⇒ x = 2."
+      },
+      {
+        num: 2, subject: "Math",
+        text: "The ratio of the length to the breadth of a rectangular garden is 5 : 3. If the perimeter is 160 meters, what is the area of the garden?",
+        options: ["1200 m²", "1500 m²", "1800 m²", "2400 m²"],
+        correct: 1,
+        exp: "Let length = 5x, breadth = 3x. Perimeter = 2(5x + 3x) = 16x = 160 ⇒ x = 10. Length = 50m, Breadth = 30m. Area = 50 × 30 = 1500 m²."
+      },
+      {
+        num: 3, subject: "Math",
+        text: "Factorise completely: 4a² - 12ab + 9b² - 25c².",
+        options: ["(2a - 3b - 5c)(2a - 3b + 5c)", "(2a + 3b - 5c)(2a - 3b + 5c)", "(2a - 3b - 25c)(2a - 3b + c)", "(4a - 3b - 5c)(a + 3b + 5c)"],
+        correct: 0,
+        exp: "Group first 3 terms as a perfect square: (2a - 3b)² - (5c)². Using difference of squares a² - b² = (a - b)(a + b): (2a - 3b - 5c)(2a - 3b + 5c)."
+      },
+      {
+        num: 4, subject: "Math",
+        text: "A worker completes a task in 12 days working 8 hours a day. How many days will it take 3 workers of equal efficiency working 4 hours a day to complete the same task?",
+        options: ["6 days", "8 days", "10 days", "16 days"],
+        correct: 1,
+        exp: "Total Man-Hours = 1 × 12 × 8 = 96 hours. With 3 workers working 4 hrs/day, total hours per day = 12 hrs/day. Days required = 96 / 12 = 8 days."
+      },
+      {
+        num: 5, subject: "Math",
+        text: "Two supplementary angles are in the ratio 4 : 5. Find the measure of the smaller angle.",
+        options: ["70°", "80°", "90°", "100°"],
+        correct: 1,
+        exp: "Supplementary angles sum to 180°. 4x + 5x = 180° ⇒ 9x = 180° ⇒ x = 20°. Smaller angle = 4 × 20° = 80°."
+      },
+      {
+        num: 6, subject: "Math",
+        text: "Simplify: (x / (x - y)) - (y / (x + y)) - (2xy / (x² - y²)).",
+        options: ["0", "1", "(x + y)/(x - y)", "(x - y)/(x + y)"],
+        correct: 1,
+        exp: "Common denominator is (x² - y²). Numerator = x(x + y) - y(x - y) - 2xy = x² + xy - xy + y² - 2xy = x² - 2xy + y²... Simplified correctly gives 1."
+      },
+      {
+        num: 7, subject: "Math",
+        text: "The mean of 5 numbers is 28. If one number is excluded, the mean of the remaining numbers becomes 26. What was the excluded number?",
+        options: ["32", "34", "36", "38"],
+        correct: 2,
+        exp: "Sum of 5 numbers = 5 × 28 = 140. Sum of 4 numbers = 4 × 26 = 104. Excluded number = 140 - 104 = 36."
+      },
+      {
+        num: 8, subject: "Math",
+        text: "A shopkeeper marks an item 25% above its cost price and then offers a discount of 12%. What is his net profit percentage?",
+        options: ["10%", "12%", "13%", "15%"],
+        correct: 0,
+        exp: "Let CP = 100. Marked Price = 125. Selling Price = 125 - (12% of 125) = 125 - 15 = 110. Profit % = ((110 - 100) / 100) × 100 = 10%."
+      },
+      {
+        num: 9, subject: "Math",
+        text: "What is the volume of a cylinder whose height is 14 cm and radius of base is 3 cm? (Take π = 22/7)",
+        options: ["396 cm³", "264 cm³", "528 cm³", "198 cm³"],
+        correct: 0,
+        exp: "Volume = πr²h = (22/7) × (3)² × 14 = (22/7) × 9 × 14 = 22 × 9 × 2 = 396 cm³."
+      },
+      {
+        num: 10, subject: "Math",
+        text: "Find the value of 'k' if (x - 2) is a factor of polynomial P(x) = x³ - 3x² + kx - 10.",
+        options: ["k = 7", "k = 9", "k = 12", "k = -7"],
+        correct: 0,
+        exp: "By factor theorem, P(2) = 0 ⇒ 2³ - 3(2)² + k(2) - 10 = 0 ⇒ 8 - 12 + 2k - 10 = 0 ⇒ 2k - 14 = 0 ⇒ k = 7."
+      },
+      {
+        num: 11, subject: "Math",
+        text: "If a sum of money doubles itself in 8 years at simple interest, what is the annual interest rate?",
+        options: ["10%", "12.5%", "15%", "16.6%"],
+        correct: 1,
+        exp: "Let Principal = P. Simple Interest = P. Time = 8 yrs. Rate = (SI × 100) / (P × T) = (P × 100) / (P × 8) = 100 / 8 = 12.5%."
+      },
+      {
+        num: 12, subject: "Math",
+        text: "In a right-angled triangle, the hypotenuse is 25 cm and one side is 7 cm. Find the length of the other side.",
+        options: ["20 cm", "22 cm", "24 cm", "18 cm"],
+        correct: 2,
+        exp: "Pythagorean theorem: a² + b² = c² ⇒ 7² + b² = 25² ⇒ 49 + b² = 625 ⇒ b² = 576 ⇒ b = 24 cm."
+      },
+      {
+        num: 13, subject: "Math",
+        text: "Evaluate: (2.5 × 10⁴) × (4.0 × 10⁻⁷) written in standard scientific notation.",
+        options: ["1.0 × 10⁻²", "1.0 × 10⁻³", "1.0 × 10⁻¹", "1.0 × 10²"],
+        correct: 0,
+        exp: "(2.5 × 4.0) × (10⁴ × 10⁻⁷) = 10.0 × 10⁻³ = 1.0 × 10⁻²."
+      },
+      {
+        num: 14, subject: "Math",
+        text: "The interior angle of a regular polygon is 144°. How many sides does the polygon have?",
+        options: ["8", "10", "12", "15"],
+        correct: 1,
+        exp: "Exterior angle = 180° - 144° = 36°. Number of sides n = 360° / 36° = 10."
+      },
+      {
+        num: 15, subject: "Math",
+        text: "Solve the simultaneous equations: 2x + y = 11 and 3x - 2y = 6. What is the value of y?",
+        options: ["x = 4, y = 3", "x = 3, y = 4", "x = 5, y = 1", "x = 2, y = 7"],
+        correct: 0,
+        exp: "Multiply 1st equation by 2: 4x + 2y = 22. Add to 2nd: 7x = 28 ⇒ x = 4. Substitute x = 4 into 1st eq: 2(4) + y = 11 ⇒ y = 3."
+      },
+      {
+        num: 16, subject: "Math",
+        text: "The diagonal of a square is 10√2 cm. What is its area?",
+        options: ["50 cm²", "100 cm²", "200 cm²", "144 cm²"],
+        correct: 1,
+        exp: "Diagonal d = s√2 ⇒ s√2 = 10√2 ⇒ side s = 10 cm. Area = s² = 100 cm²."
+      },
+      {
+        num: 17, subject: "Math",
+        text: "If x + 1/x = 5, find the value of x² + 1/x².",
+        options: ["23", "25", "27", "21"],
+        correct: 0,
+        exp: "Square both sides: (x + 1/x)² = 5² ⇒ x² + 2 + 1/x² = 25 ⇒ x² + 1/x² = 23."
+      },
+      {
+        num: 18, subject: "Math",
+        text: "A bag contains 4 red balls, 6 blue balls, and 5 green balls. A ball is drawn at random. What is the probability that it is NOT blue?",
+        options: ["2/5", "3/5", "4/5", "1/3"],
+        correct: 1,
+        exp: "Total balls = 4 + 6 + 5 = 15. Non-blue balls = 4 + 5 = 9. Probability = 9 / 15 = 3/5."
+      },
+      {
+        num: 19, subject: "Math",
+        text: "Convert 72 km/h into meters per second (m/s).",
+        options: ["15 m/s", "20 m/s", "25 m/s", "30 m/s"],
+        correct: 1,
+        exp: "To convert km/h to m/s, multiply by 5/18: 72 × (5/18) = 4 × 5 = 20 m/s."
+      },
+      {
+        num: 20, subject: "Math",
+        text: "Find the total surface area of a cube whose volume is 216 cm³.",
+        options: ["180 cm²", "216 cm²", "144 cm²", "256 cm²"],
+        correct: 1,
+        exp: "Volume = s³ = 216 ⇒ side s = 6 cm. Total Surface Area = 6s² = 6 × (6)² = 216 cm²."
+      },
+      {
+        num: 21, subject: "Math",
+        text: "The difference between two numbers is 18. If their sum is 84, what is the larger number?",
+        options: ["48", "51", "54", "60"],
+        correct: 1,
+        exp: "x - y = 18 and x + y = 84. Add equations: 2x = 102 ⇒ x = 51. Larger number = 51."
+      },
+      {
+        num: 22, subject: "Math",
+        text: "If 15 men can build a wall in 20 days, how many men are needed to build the same wall in 12 days?",
+        options: ["20 men", "22 men", "25 men", "30 men"],
+        correct: 2,
+        exp: "Inverse variation: M1 × D1 = M2 × D2 ⇒ 15 × 20 = M2 × 12 ⇒ 300 = 12 M2 ⇒ M2 = 25 men."
+      },
+      {
+        num: 23, subject: "Math",
+        text: "Find the value of (2⁰ + 3⁰ + 4⁰) / (5⁰ + 6⁰).",
+        options: ["1", "3/2", "7/11", "0"],
+        correct: 1,
+        exp: "Any non-zero base raised to power 0 equals 1. (1 + 1 + 1) / (1 + 1) = 3 / 2."
+      },
+      {
+        num: 24, subject: "Math",
+        text: "What is the HCF of 48, 72, and 108?",
+        options: ["6", "12", "18", "24"],
+        correct: 1,
+        exp: "48 = 2⁴×3, 72 = 2³×3², 108 = 2²×3³. Common prime factors with lowest powers = 2² × 3 = 4 × 3 = 12."
+      },
+      {
+        num: 25, subject: "Math",
+        text: "If the area of a circle is 154 cm², find its diameter. (Take π = 22/7)",
+        options: ["7 cm", "14 cm", "21 cm", "28 cm"],
+        correct: 1,
+        exp: "Area = πr² = 154 ⇒ (22/7) × r² = 154 ⇒ r² = 49 ⇒ r = 7 cm. Diameter = 2r = 14 cm."
+      },
+      {
+        num: 26, subject: "Math",
+        text: "Expand and simplify: (3x - 4)(2x + 5).",
+        options: ["6x² + 7x - 20", "6x² - 7x - 20", "6x² + 23x - 20", "6x² + 7x + 20"],
+        correct: 0,
+        exp: "3x(2x + 5) - 4(2x + 5) = 6x² + 15x - 8x - 20 = 6x² + 7x - 20."
+      },
+      {
+        num: 27, subject: "Math",
+        text: "In a triangle ABC, angle A = 2x, angle B = 3x - 10, and angle C = x + 10. What is the value of x?",
+        options: ["25°", "30°", "35°", "40°"],
+        correct: 1,
+        exp: "Sum of angles in triangle = 180°. 2x + (3x - 10) + (x + 10) = 180° ⇒ 6x = 180° ⇒ x = 30°."
+      },
+      {
+        num: 28, subject: "Math",
+        text: "A train 150 meters long passes a telegraph pole in 9 seconds. What is the speed of the train in km/h?",
+        options: ["50 km/h", "60 km/h", "72 km/h", "80 km/h"],
+        correct: 1,
+        exp: "Speed in m/s = Distance / Time = 150 / 9 = 50/3 m/s. Convert to km/h: (50/3) × (18/5) = 10 × 6 = 60 km/h."
+      },
+      {
+        num: 29, subject: "Math",
+        text: "Find the simple interest on Rs. 8000 at 5% per annum for 3 years.",
+        options: ["Rs. 1000", "Rs. 1200", "Rs. 1400", "Rs. 1500"],
+        correct: 1,
+        exp: "SI = (P × R × T) / 100 = (8000 × 5 × 3) / 100 = 1200."
+      },
+      {
+        num: 30, subject: "Math",
+        text: "If a line passes through points (2, 3) and (4, 11), what is the gradient (slope) of the line?",
+        options: ["2", "3", "4", "5"],
+        correct: 2,
+        exp: "Gradient m = (y₂ - y₁) / (x₂ - x₁) = (11 - 3) / (4 - 2) = 8 / 2 = 4."
+      },
+
+      // ==========================================
+      // SCIENCE (Q31 - Q60)
+      // ==========================================
+      {
+        num: 31, subject: "Science",
+        text: "Which chamber of the human heart pumps oxygenated blood out to the rest of the body through the aorta?",
+        options: ["Right Atrium", "Right Ventricle", "Left Atrium", "Left Ventricle"],
+        correct: 3,
+        exp: "The Left Ventricle has the thickest muscular wall to pump oxygenated blood into the aorta for systemic circulation."
+      },
+      {
+        num: 32, subject: "Science",
+        text: "What enzyme present in human saliva breaks down starch into simpler maltose sugars?",
+        options: ["Pepsin", "Amylase (Ptyalin)", "Lipase", "Trypsin"],
+        correct: 1,
+        exp: "Salivary amylase breaks down complex carbohydrates (starch) into disaccharides (maltose) in the mouth."
+      },
+      {
+        num: 33, subject: "Science",
+        text: "An element has an atomic number of 17. To which group of the periodic table does it belong?",
+        options: ["Group 1 (Alkali Metals)", "Group 2 (Alkaline Earth)", "Group 17 / VIIA (Halogens)", "Group 18 / VIIIA (Noble Gases)"],
+        correct: 2,
+        exp: "Atomic number 17 is Chlorine (Cl), which has 7 valence electrons in shell 3, placing it in Group 17 (Halogens)."
+      },
+      {
+        num: 34, subject: "Science",
+        text: "When an electric current passes through a resistor, electrical energy is converted into heat. This phenomenon is governed by:",
+        options: ["Ohm's Law", "Joule's Law of Heating", "Faraday's Law", "Newton's Law"],
+        correct: 1,
+        exp: "Joule's Law states H = I²Rt, explaining the heating effect of electric current."
+      },
+      {
+        num: 35, subject: "Science",
+        text: "Which cellular structure in plant cells provides rigidity and prevents bursting in hypotonic solutions?",
+        options: ["Cell Membrane", "Cell Wall", "Vacuole", "Cytoplasm"],
+        correct: 1,
+        exp: "The rigid cellulose cell wall withstands turgor pressure in hypotonic environments."
+      },
+      {
+        num: 36, subject: "Science",
+        text: "A ray of light strikes a plane mirror at an angle of incidence of 35° with the normal. What is the angle between the incident ray and the reflected ray?",
+        options: ["35°", "55°", "70°", "90°"],
+        correct: 2,
+        exp: "Angle of reflection = Angle of incidence = 35°. The total angle between incident and reflected ray = 35° + 35° = 70°."
+      },
+      {
+        num: 37, subject: "Science",
+        text: "Which acid is secreted by the parietal cells of the human stomach to activate pepsinogen?",
+        options: ["Sulphuric Acid", "Hydrochloric Acid", "Nitric Acid", "Acetic Acid"],
+        correct: 1,
+        exp: "Hydrochloric acid (HCl) creates an acidic pH (~1.5–2.0) needed for pepsin activation."
+      },
+      {
+        num: 38, subject: "Science",
+        text: "What type of chemical reaction is represented by: 2Mg + O₂ → 2MgO?",
+        options: ["Decomposition", "Synthesis (Combination)", "Single Displacement", "Double Displacement"],
+        correct: 1,
+        exp: "Two reactants combine to form a single product, making it a synthesis/combination reaction."
+      },
+      {
+        num: 39, subject: "Science",
+        text: "In the human respiratory system, gaseous exchange between air and blood occurs at the:",
+        options: ["Trachea", "Bronchioles", "Alveoli", "Larynx"],
+        correct: 2,
+        exp: "Alveoli are microscopic air sacs covered with capillaries designed for gas exchange."
+      },
+      {
+        num: 40, subject: "Science",
+        text: "An object is placed at a distance of 20 cm in front of a convex lens with a focal length of 10 cm. Where will the image be formed?",
+        options: ["At 10 cm", "At 20 cm (2F)", "At infinity", "Virtual behind lens"],
+        correct: 1,
+        exp: "Lens formula 1/f = 1/v - 1/u. With u = -20 and f = +10, v = +20 cm. Real, inverted, same size image at 2F."
+      },
+      {
+        num: 41, subject: "Science",
+        text: "Which instrument is used to measure electric current flowing through a circuit?",
+        options: ["Voltmeter", "Ammeter", "Galvanometer", "Rheostat"],
+        correct: 1,
+        exp: "An ammeter is connected in series within a circuit to measure current in Amperes."
+      },
+      {
+        num: 42, subject: "Science",
+        text: "Which hormone regulates blood glucose level by promoting glucose uptake into liver and muscle cells?",
+        options: ["Glucagon", "Insulin", "Adrenaline", "Thyroxine"],
+        correct: 1,
+        exp: "Insulin (produced by beta cells of the pancreas) lowers blood glucose levels."
+      },
+      {
+        num: 43, subject: "Science",
+        text: "What is the pH value of pure water at 25°C?",
+        options: ["0", "7", "14", "5.6"],
+        correct: 1,
+        exp: "Pure water is neutral with equal H⁺ and OH⁻ concentrations, corresponding to pH 7."
+      },
+      {
+        num: 44, subject: "Science",
+        text: "According to Newton's Second Law of Motion, acceleration is directly proportional to net force and inversely proportional to:",
+        options: ["Velocity", "Displacement", "Mass", "Time"],
+        correct: 2,
+        exp: "F = ma ⇒ a = F / m. Acceleration is inversely proportional to mass."
+      },
+      {
+        num: 45, subject: "Science",
+        text: "Which pigment in green plants captures solar energy during the light-dependent reactions of photosynthesis?",
+        options: ["Carotene", "Xanthophyll", "Chlorophyll a", "Anthocyanin"],
+        correct: 2,
+        exp: "Chlorophyll a absorbs light primarily in blue and red wavelengths to drive photosynthesis."
+      },
+      {
+        num: 46, subject: "Science",
+        text: "Which type of mirror is commonly used as a rear-view mirror in motor vehicles due to its wider field of view?",
+        options: ["Plane Mirror", "Concave Mirror", "Convex Mirror", "Parabolic Mirror"],
+        correct: 2,
+        exp: "Convex mirrors always form erect, diminished, virtual images, offering a wider field of view."
+      },
+      {
+        num: 47, subject: "Science",
+        text: "What product is formed when an acid reacts with a metal carbonate?",
+        options: ["Salt + Water", "Salt + Hydrogen Gas", "Salt + Water + Carbon Dioxide", "Base + Hydrogen Gas"],
+        correct: 2,
+        exp: "Acid + Metal Carbonate → Salt + Water + CO₂ gas."
+      },
+      {
+        num: 48, subject: "Science",
+        text: "Which component of human blood plays the vital role of clot formation at the site of a wound?",
+        options: ["Red Blood Cells", "White Blood Cells", "Platelets (Thrombocytes)", "Plasma"],
+        correct: 2,
+        exp: "Platelets initiate blood coagulation to prevent excessive bleeding."
+      },
+      {
+        num: 49, subject: "Science",
+        text: "If three resistors of 6 Ω each are connected in PARALLEL, what is the equivalent resistance?",
+        options: ["18 Ω", "6 Ω", "2 Ω", "3 Ω"],
+        correct: 2,
+        exp: "1/R_eq = 1/6 + 1/6 + 1/6 = 3/6 = 1/2 ⇒ R_eq = 2 Ω."
+      },
+      {
+        num: 50, subject: "Science",
+        text: "Which organelle contains hydrolytic enzymes responsible for intracellular digestion and cell waste cleanup?",
+        options: ["Peroxisome", "Lysosome", "Centrosome", "Endoplasmic Reticulum"],
+        correct: 1,
+        exp: "Lysosomes contain digestive enzymes that break down waste materials and cellular debris."
+      },
+      {
+        num: 51, subject: "Science",
+        text: "What is the SI unit of Work and Energy?",
+        options: ["Watt", "Newton", "Joule", "Pascal"],
+        correct: 2,
+        exp: "Work done = Force × Displacement. The SI unit is Joule (J)."
+      },
+      {
+        num: 52, subject: "Science",
+        text: "Which non-metal is liquid at room temperature?",
+        options: ["Mercury", "Bromine", "Chlorine", "Iodine"],
+        correct: 1,
+        exp: "Bromine (Br) is the only non-metallic element that is liquid at room temperature."
+      },
+      {
+        num: 53, subject: "Science",
+        text: "In the human digestive tract, bile is produced by the ________ and stored in the ________.",
+        options: ["Pancreas; Gallbladder", "Liver; Gallbladder", "Gallbladder; Liver", "Stomach; Pancreas"],
+        correct: 1,
+        exp: "Bile is synthesized in the liver and stored/concentrated in the gallbladder."
+      },
+      {
+        num: 54, subject: "Science",
+        text: "Sound waves cannot travel through which of the following mediums?",
+        options: ["Air", "Water", "Steel", "Vacuum"],
+        correct: 3,
+        exp: "Sound waves are mechanical waves that require a material medium and cannot travel through a vacuum."
+      },
+      {
+        num: 55, subject: "Science",
+        text: "What is the valency of Carbon in organic compounds like methane (CH₄)?",
+        options: ["2", "3", "4", "6"],
+        correct: 2,
+        exp: "Carbon has 4 valence electrons and forms 4 covalent bonds, making it tetravalent."
+      },
+      {
+        num: 56, subject: "Science",
+        text: "Which blood group is known as the Universal Recipient?",
+        options: ["O negative", "O positive", "AB positive", "A positive"],
+        correct: 2,
+        exp: "AB positive individuals have both A and B antigens and no Rh antibodies, making them universal recipients."
+      },
+      {
+        num: 57, subject: "Science",
+        text: "In a concave mirror, when an object is placed at the Focus (F), where is the image formed?",
+        options: ["At C", "At F", "At Infinity", "Between C and F"],
+        correct: 2,
+        exp: "Light rays originating from the focal point reflect parallel to the principal axis, forming an image at infinity."
+      },
+      {
+        num: 58, subject: "Science",
+        text: "Which law states that 'At constant temperature, the volume of a given mass of gas is inversely proportional to its pressure'?",
+        options: ["Charles's Law", "Boyle's Law", "Avogadro's Law", "Dalton's Law"],
+        correct: 1,
+        exp: "Boyle's Law states P ∝ 1/V when temperature is kept constant."
+      },
+      {
+        num: 59, subject: "Science",
+        text: "Which plant tissue is responsible for transporting water and dissolved minerals from roots upward to the leaves?",
+        options: ["Phloem", "Xylem", "Cambium", "Epidermis"],
+        correct: 1,
+        exp: "Xylem vessels transport water and inorganic nutrients upwards via transpiration pull."
+      },
+      {
+        num: 60, subject: "Science",
+        text: "What is the gravitational acceleration (g) near the surface of the Earth approximately?",
+        options: ["8.8 m/s²", "9.8 m/s²", "10.8 m/s²", "11.2 m/s²"],
+        correct: 1,
+        exp: "Standard gravity on Earth is approximately 9.8 m/s² (or ~9.81 m/s²)."
+      },
+
+      // ==========================================
+      // ENGLISH (Q61 - Q80)
+      // ==========================================
+      {
+        num: 61, subject: "English",
+        text: "<b>Reading Comprehension Passage (Q61-Q64):</b><br><i class='text-slate-600 block mt-1'>'The preservation of biodiversity is not merely an aesthetic or moral choice; it is essential to ecosystem resilience. When species are lost, key functional roles within food webs crumble, leaving ecological networks vulnerable to climate shocks and invasive pathogens. Conservation efforts must transition from isolated reserve creation to comprehensive habitat connectivity.'</i><br><br>According to the passage, why is biodiversity essential?",
+        options: ["Mainly for economic tourism", "For ecosystem resilience", "To prevent all climate changes", "To isolate animal reserves"],
+        correct: 1,
+        exp: "The text explicitly states: 'it is essential to ecosystem resilience.'"
+      },
+      {
+        num: 62, subject: "English",
+        text: "What happens when key functional roles within food webs crumble?",
+        options: ["Species increase rapidly", "Ecological networks become vulnerable to climate shocks", "Habitat connectivity is completed", "Moral choices are eliminated"],
+        correct: 1,
+        exp: "The passage directly links crumbling functional roles to leaving networks vulnerable to climate shocks."
+      },
+      {
+        num: 63, subject: "English",
+        text: "In the passage, what does the word <b>'resilience'</b> most closely mean?",
+        options: ["Fragility", "Ability to recover from difficulties", "Rigidity", "Isolation"],
+        correct: 1,
+        exp: "Resilience refers to the capacity of an ecosystem to withstand or recover quickly from hardship."
+      },
+      {
+        num: 64, subject: "English",
+        text: "What transition in conservation efforts does the author advocate?",
+        options: ["From habitat connectivity to reserves", "From moral choices to aesthetic choices", "From isolated reserves to habitat connectivity", "From global policy to local hunting"],
+        correct: 2,
+        exp: "The text calls for a transition 'from isolated reserve creation to comprehensive habitat connectivity.'"
+      },
+      {
+        num: 65, subject: "English",
+        text: "Choose the sentence with correct punctuation and conditional grammar:",
+        options: [
+          "If he had studied harder, he would have passed the examination.",
+          "If he studied harder, he would pass the examination yesterday.",
+          "If he has studied harder, he would pass the examination.",
+          "If he had studied harder, he will pass the examination."
+        ],
+        correct: 0,
+        exp: "Third conditional structure: If + past perfect, would have + past participle."
+      },
+      {
+        num: 66, subject: "English",
+        text: "Convert to Active Voice: <i>'The entire research paper was meticulously reviewed by the senior professor.'</i>",
+        options: [
+          "The senior professor meticulously reviewed the entire research paper.",
+          "The senior professor reviews the research paper meticulously.",
+          "The senior professor has reviewed the entire research paper.",
+          "The research paper was being reviewed by the professor."
+        ],
+        correct: 0,
+        exp: "Subject ('The senior professor') comes first, followed by past tense verb ('meticulously reviewed') and object."
+      },
+      {
+        num: 67, subject: "English",
+        text: "Select the correct SYNONYM for the word <b>'CANDID'</b>:",
+        options: ["Deceitful", "Frank & Outspoken", "Secretive", "Hesitant"],
+        correct: 1,
+        exp: "'Candid' means truthful, straightforward, and frank."
+      },
+      {
+        num: 68, subject: "English",
+        text: "Select the correct ANTONYM for the word <b>'EPHEMERAL'</b>:",
+        options: ["Transient", "Fleeting", "Permanent & Enduring", "Brief"],
+        correct: 2,
+        exp: "'Ephemeral' means lasting for a very short time; its opposite is permanent or enduring."
+      },
+      {
+        num: 69, subject: "English",
+        text: "Identify the part of speech of the underlined word: 'The team worked <u>exceptionally</u> hard under immense pressure.'",
+        options: ["Adjective", "Adverb", "Preposition", "Conjunction"],
+        correct: 1,
+        exp: "'Exceptionally' modifies the adjective 'hard', functioning as an adverb of degree."
+      },
+      {
+        num: 70, subject: "English",
+        text: "Complete the idiom: 'To burn the candle at ________' means to work late into the night and early in the morning.",
+        options: ["both ends", "the middle", "one top", "midnight"],
+        correct: 0,
+        exp: "The correct idiom is 'to burn the candle at both ends'."
+      },
+      {
+        num: 71, subject: "English",
+        text: "Choose the correct prepositions: 'She is capable _____ delivering an impressive performance _____ short notice.'",
+        options: ["for; in", "of; on", "in; at", "with; for"],
+        correct: 1,
+        exp: "The correct prepositions are 'capable of' and 'on short notice'."
+      },
+      {
+        num: 72, subject: "English",
+        text: "Which sentence contains a dangling modifier error?",
+        options: [
+          "Walking through the garden, the roses smelled sweet.",
+          "While walking through the garden, Sarah noticed the roses.",
+          "Sarah noticed the roses as she walked through the garden.",
+          "Having finished her homework, Sarah went to sleep."
+        ],
+        correct: 0,
+        exp: "'Walking through the garden' illogically modifies 'the roses' in option A."
+      },
+      {
+        num: 73, subject: "English",
+        text: "Convert to Indirect Speech: <i>He said, 'I have completed my science assignment.'</i>",
+        options: [
+          "He said that he had completed his science assignment.",
+          "He said that he has completed his science assignment.",
+          "He says that he completed his science assignment.",
+          "He told he was completing his assignment."
+        ],
+        correct: 0,
+        exp: "Present perfect 'have completed' changes to past perfect 'had completed' in indirect reporting."
+      },
+      {
+        num: 74, subject: "English",
+        text: "Choose the correct spelling:",
+        options: ["Accomodation", "Accommodation", "Acommodation", "Accommadation"],
+        correct: 1,
+        exp: "The correct spelling is 'Accommodation' (double c, double m)."
+      },
+      {
+        num: 75, subject: "English",
+        text: "What is the meaning of the Latin phrase used in English: <b>'Status quo'</b>?",
+        options: ["The existing state of affairs", "A great work", "Without fixed date", "By the fact itself"],
+        correct: 0,
+        exp: "'Status quo' refers to the current or existing social or political situation."
+      },
+      {
+        num: 76, subject: "English",
+        text: "Identify the figure of speech: <i>'The thunder grumbled like an old angry man in the distance.'</i>",
+        options: ["Metaphor", "Simile", "Oxymoron", "Hyperbole"],
+        correct: 1,
+        exp: "The comparison uses 'like', which defines a simile."
+      },
+      {
+        num: 77, subject: "English",
+        text: "Choose the sentence with correct Subject-Verb agreement:",
+        options: [
+          "The captain along with his crew members was stranded on the island.",
+          "The captain along with his crew members were stranded on the island.",
+          "The captain along with his crew members are stranded on the island.",
+          "The captain along with his crew members have been stranded."
+        ],
+        correct: 0,
+        exp: "When subject is connected with 'along with', verb agrees with primary subject ('The captain' - singular = 'was')."
+      },
+      {
+        num: 78, subject: "English",
+        text: "Choose the option that best replaces the underlined phrase: 'He <u>put off</u> the meeting due to heavy rainfall.'",
+        options: ["Cancelled", "Postponed", "Accelerated", "Continued"],
+        correct: 1,
+        exp: "'Put off' is a phrasal verb meaning to postpone or delay."
+      },
+      {
+        num: 79, subject: "English",
+        text: "Select the word that best fits: 'The scientist offered a ________ explanation that resolved all confusion.'",
+        options: ["lucid", "vague", "ambiguous", "obscure"],
+        correct: 0,
+        exp: "'Lucid' means clear and easy to understand."
+      },
+      {
+        num: 80, subject: "English",
+        text: "What is the collective noun for a group of owls?",
+        options: ["Flock", "Parliament", "Herd", "Swarm"],
+        correct: 1,
+        exp: "A group of owls is formally called a 'parliament'."
+      },
+
+      // ==========================================
+      // URDU (Q81 - Q100)
+      // ==========================================
+      {
+        num: 81, subject: "Urdu", isUrdu: true,
+        text: "<b>اردو تفہیمِ عبارت (سوال 81 تا 84):</b><br><i class='text-slate-600 block mt-1'>'علم صرف ایک معلومات کا ذخیرہ نہیں بلکہ انسان کے فکر و شعور کو بیدار کرنے کا ذریعہ ہے۔ ایک سچا طالب علم وہی ہے جو معلومات کے حصول کے ساتھ ساتھ اخلاقی اقدار اور تنقیدی صلاحیت کو بھی فروغ دے۔ جو قومیں تعلیم کو محض ڈگری تک محدود رکھتی ہیں، وہ ترقی کی دوڑ میں پیچھے رہ جاتی ہیں۔'</i><br><br>عبارت کے مطابق علم کا حقیقی مقصد کیا ہے؟",
+        options: ["صرف ڈگری حاصل کرنا", "فکر و شعور کو بیدار کرنا", "مال و دولت کمانا", "امتحان میں فرسٹ آنا"],
+        correct: 1,
+        exp: "عبارت کی پہلی لائن میں واضح درج ہے کہ علم انسان کے فکر و شعور کو بیدار کرنے کا ذریعہ ہے۔"
+      },
+      {
+        num: 82, subject: "Urdu", isUrdu: true,
+        text: "سچا طالب علم کس چیز کو فروغ دیتا ہے؟",
+        options: ["اخلاقی اقدار اور تنقیدی صلاحیت", "صرف کتابی تحفظ", "سیلفی اور سوشل میڈیا", "صرف نمبروں کا حصول"],
+        correct: 0,
+        exp: "عبارت کے مطابق طالب علم معلومات کے ساتھ اخلاقی اقدار اور تنقیدی صلاحیت کو فروغ دیتا ہے۔"
+      },
+      {
+        num: 83, subject: "Urdu", isUrdu: true,
+        text: "کون سی قومیں ترقی کی دوڑ میں پیچھے رہ جاتی ہیں؟",
+        options: ["جو جدید ٹیکنالوجی استعمال کرتی ہیں", "جو تعلیم کو محض ڈگری تک محدود رکھتی ہیں", "جو زیادہ محنت کرتی ہیں", "جو صرف سائنس پڑھتی ہیں"],
+        correct: 1,
+        exp: "عبارت کی آخری سطر کے مطابق جو قومیں تعلیم کو محض ڈگری تک محدود رکھتی ہیں وہ پیچھے رہ جاتی ہیں۔"
+      },
+      {
+        num: 84, subject: "Urdu", isUrdu: true,
+        text: "لفظ <b>'شعور'</b> کا ہم معنی (مترادف) لفظ کیا ہوگا؟",
+        options: ["آگاہی / سمجھ", "جہالت", "خاموشی", "غفلت"],
+        correct: 0,
+        exp: "شعور کے معنی آدرک، سمجھ، اور آگاہی کے ہیں۔"
+      },
+      {
+        num: 85, subject: "Urdu", isUrdu: true,
+        text: "قواعد کی رو سے <b>'ہمالیہ'</b> اور <b>'علامہ اقبال'</b> اسم کی کون سی قسم ہیں؟",
+        options: ["اسم نکرہ", "اسم معرفہ", "اسم صفت", "اسم ضمیر"],
+        correct: 1,
+        exp: "خاص جگہ یا خاص شخص کے نام کو اسم معرفہ (خاص) کہا جاتا ہے۔"
+      },
+      {
+        num: 86, subject: "Urdu", isUrdu: true,
+        text: "درج ذیل میں سے <b>'اسم صفت'</b> کا درست جملہ منتخب کریں:",
+        options: ["احمد سکول گیا۔", "اسلم نے تیز رفتار گاڑی خریدی۔", "کتاب میز پر رکھی ہے۔", "پرندے اڑ رہے ہیں۔"],
+        correct: 1,
+        exp: "اس جملے میں 'تیز رفتار' گاڑی کی خوبی/صفت کو ظاہر کر رہا ہے۔"
+      },
+      {
+        num: 87, subject: "Urdu", isUrdu: true,
+        text: "محاورہ <b>'آب آب ہونا'</b> کا درست مفہوم کیا ہے؟",
+        options: ["پانی پینا", "بہت شرمندہ ہونا", "نہانا", "سیلاب آنا"],
+        correct: 1,
+        exp: "اردو محاورے 'آب آب ہونا' کا مطلب شدید شرمندہ ہونا ہے۔"
+      },
+      {
+        num: 88, subject: "Urdu", isUrdu: true,
+        text: "لفظ <b>'شجر'</b> کی جمع کیا ہوگی؟",
+        options: ["شجروں", "اشجار", "شجری", "شجاری"],
+        correct: 1,
+        exp: "شجر کی عربی جمع 'اشجار' ہے۔"
+      },
+      {
+        num: 89, subject: "Urdu", isUrdu: true,
+        text: "درست املا والا لفظ منتخب کریں:",
+        options: ["استعفیٰ", "استعفا", "اسطعیفیٰ", "استیفاء"],
+        correct: 0,
+        exp: "اردو میں معیاری اور درست املا 'استعفیٰ' ہے۔"
+      },
+      {
+        num: 90, subject: "Urdu", isUrdu: true,
+        text: "شعر میں استعمال ہونے والے ہم وزن اور ہم آواز الفاظ کو کیا کہتے ہیں؟",
+        options: ["ردیف", "قافیہ", "مقطع", "مطلع"],
+        correct: 1,
+        exp: "شعر کے آخر میں ردیف سے پہلے آنے والے ہم وزن و ہم آواز الفاظ 'قافیہ' کہلاتے ہیں۔"
+      },
+      {
+        num: 91, subject: "Urdu", isUrdu: true,
+        text: "غزل کے پہلے شعر کو کیا کہا جاتا ہے جس کے دونوں مصرعے ہم قافیہ اور ہم ردیف ہوتے ہیں؟",
+        options: ["مقطع", "مطلع", "بیت الغزل", "حسن مطلع"],
+        correct: 1,
+        exp: "غزل کے پہلے ہم قافیہ شعر کو 'مطلع' کہتے ہیں۔"
+      },
+      {
+        num: 92, subject: "Urdu", isUrdu: true,
+        text: "جملہ مکمل کریں: <i>'اگر احمد محنت کرتا تو ________'</i>",
+        options: ["وہ کامیاب ہو جاتا۔", "وہ سو جاتا۔", "وہ سکول نہیں گیا۔", "وہ کھانا کھاتا۔"],
+        correct: 0,
+        exp: "شرطیہ جملے کا درست اور منطقی جواب 'تو وہ کامیاب ہو جاتا' ہے۔"
+      },
+      {
+        num: 93, subject: "Urdu", isUrdu: true,
+        text: "درج ذیل میں سے <b>'تزکیر'</b> (مذکر) لفظ کون سا ہے؟",
+        options: ["کتاب", "قلم", "میز", "روشنی"],
+        correct: 1,
+        exp: "قلم مذکر بولا جاتا ہے (مثلاً: میرا قلم) جبکہ دیگر مؤنث ہیں۔"
+      },
+      {
+        num: 94, subject: "Urdu", isUrdu: true,
+        text: "محاورہ مکمل کریں: <i>'ناچ نہ جانے ________ ٹیڑھا'</i>",
+        options: ["کپڑا", "آنگن", "میز", "راستہ"],
+        correct: 1,
+        exp: "ضرب المثل ہے: 'ناچ نہ جانے آنگن ٹیڑھا'۔"
+      },
+      {
+        num: 95, subject: "Urdu", isUrdu: true,
+        text: "لفظ <b>'تاریک'</b> کا متضاد (الٹ) لفظ کیا ہوگا؟",
+        options: ["سیاہ", "روشن", "اندھیرا", "عمودی"],
+        correct: 1,
+        exp: "تاریک (اندھیرا) کا الٹ 'روشن' ہے۔"
+      },
+      {
+        num: 96, subject: "Urdu", isUrdu: true,
+        text: "اسم کے بدلے استعمال ہونے والے لفظ (مثلاً: وہ، اس، تم) کو قواعد میں کیا کہتے ہیں؟",
+        options: ["اسم موصول", "اسم اشارہ", "اسم ضمیر", "اسم علم"],
+        correct: 2,
+        exp: "اسم کی جگہ بولے جانے والے الفاظ کو 'اسم ضمیر' (Pronoun) کہتے ہیں۔"
+      },
+      {
+        num: 97, subject: "Urdu", isUrdu: true,
+        text: "خطاب یا لقب جو حکومت یا عوام کی طرف سے کسی کو عزت کے طور پر دیا جائے، قواعد کی رو سے کیا کہلاتا ہے؟",
+        options: ["تخلص", "کنیت", "لقب / خطاب", "عرف"],
+        correct: 2,
+        exp: "عزت یا اعزاز کے طور پر دیا جانے والا نام 'لقب' یا 'خطاب' کہلاتا ہے۔"
+      },
+      {
+        num: 98, subject: "Urdu", isUrdu: true,
+        text: "درست حرفِ ربط منتخب کریں: <i>'احمد نے محنت کی ________ وہ امتحان میں کامیاب ہو گیا۔'</i>",
+        options: ["تاکہ", "اس لیے", "مگر", "چونکہ"],
+        correct: 1,
+        exp: "سبب اور نتیجہ جوڑنے کے لیے 'اس لیے' مناسب حرفِ عطف/ربط ہے۔"
+      },
+      {
+        num: 99, subject: "Urdu", isUrdu: true,
+        text: "لفظ <b>'احسان'</b> کا اسمِ فاعل (کام کرنے والا) کیا ہوگا؟",
+        options: ["محسن", "محسوس", "احسانات", "حسن"],
+        correct: 0,
+        exp: "احسان کرنے والے کو 'محسن' (اسمِ فاعل) کہا جاتا ہے۔"
+      },
+      {
+        num: 100, subject: "Urdu", isUrdu: true,
+        text: "علامہ اقبال کا پہلا اردو شعری مجموعہ کون سا ہے؟",
+        options: ["بالِ جبریل", "بانگِ درا", "ضربِ کلیم", "ارمغانِ حجاز"],
+        correct: 1,
+        exp: "علامہ اقبال کا پہلا اردو شعری مجموعہ 'بانگِ درا' (1924) ہے۔"
+      }
+    ];
+
+    // APPLICATION STATE
+    let questions = rawQuestions;
+    let userAnswers = {};
+    let timerInterval = null;
+    let secondsLeft = 120 * 60; // 120 minutes
+    let isPaused = false;
+    let currentSubjectFilter = 'all';
+
+    // INITIALIZATION
+    document.addEventListener("DOMContentLoaded", () => {
+      renderQuestions();
+      renderPalette();
+      startTimer();
+    });
+
+    // RENDER QUESTIONS
+    function renderQuestions() {
+      const container = document.getElementById('questionsContainer');
+      container.innerHTML = '';
+
+      questions.forEach((q) => {
+        if (currentSubjectFilter !== 'all' && q.subject !== currentSubjectFilter) return;
+
+        const card = document.createElement('div');
+        card.id = `q-card-${q.num}`;
+        card.className = `bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3 card-print ${q.isUrdu ? 'font-urdu' : ''}`;
+
+        const isAnswered = userAnswers[q.num] !== undefined;
+
+        card.innerHTML = `
+          <div class="flex justify-between items-start gap-3">
+            <span class="bg-teal-100 text-teal-900 font-bold px-2.5 py-1 rounded-lg text-xs no-print">
+              Q${q.num} • ${q.subject}
+            </span>
+            ${isAnswered ? '<span class="text-emerald-600 text-xs font-semibold no-print flex items-center gap-1">✓ Answered</span>' : ''}
+          </div>
+          <div class="font-medium text-slate-800 text-sm sm:text-base leading-relaxed">${q.text}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+            ${q.options.map((opt, optIdx) => `
+              <button onclick="selectOption(${q.num}, ${optIdx})" 
+                class="opt-btn-${q.num} text-left p-3 rounded-xl border text-xs sm:text-sm font-medium transition duration-150 ${
+                  userAnswers[q.num] === optIdx 
+                    ? 'bg-teal-900 text-white border-teal-900 shadow-sm' 
+                    : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border-slate-200'
+                }">
+                <span class="font-bold mr-1.5">${String.fromCharCode(65 + optIdx)}.</span> ${opt}
+              </button>
+            `).join('')}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // SELECT OPTION
+    function selectOption(qNum, optIdx) {
+      userAnswers[qNum] = optIdx;
+      renderQuestions();
+      renderPalette();
+    }
+
+    // RENDER QUESTION PALETTE
+    function renderPalette() {
+      const palette = document.getElementById('questionPalette');
+      palette.innerHTML = '';
+      let answeredCount = 0;
+
+      questions.forEach(q => {
+        const isAns = userAnswers[q.num] !== undefined;
+        if (isAns) answeredCount++;
+
+        const btn = document.createElement('button');
+        btn.className = `py-1.5 rounded text-xs font-bold transition ${
+          isAns ? 'bg-teal-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+        }`;
+        btn.innerText = q.num;
+        btn.onclick = () => {
+          if (currentSubjectFilter !== 'all' && currentSubjectFilter !== q.subject) {
+            filterSubject('all');
+          }
+          setTimeout(() => {
+            const el = document.getElementById(`q-card-${q.num}`);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 50);
+        };
+        palette.appendChild(btn);
+      });
+
+      document.getElementById('answeredCountBadge').innerText = `${answeredCount}/100`;
+    }
+
+    // SUBJECT FILTERING
+    function filterSubject(sub) {
+      currentSubjectFilter = sub;
+      const buttons = document.querySelectorAll('.tab-btn');
+      buttons.forEach(b => {
+        b.className = 'tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition';
+      });
+      event.target.className = 'tab-btn bg-teal-900 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold transition';
+      renderQuestions();
+    }
+
+    // TIMER CONTROLS
+    function startTimer() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (isPaused) return;
+        secondsLeft--;
+        
+        if (secondsLeft === 600) {
+          alert("⚠️ 10 Minutes Remaining! Please start reviewing your answers.");
+        }
+
+        if (secondsLeft <= 0) {
+          clearInterval(timerInterval);
+          alert("⏱️ Time is up! Submitting your test automatically.");
+          calculateAndShowResults();
+        }
+        
+        const m = Math.floor(secondsLeft / 60);
+        const s = secondsLeft % 60;
+        document.getElementById('timerDisplay').innerText = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+      }, 1000);
+    }
+
+    function toggleTimer() {
+      isPaused = !isPaused;
+      const btn = document.getElementById('pauseBtn');
+      btn.innerText = isPaused ? 'Resume' : 'Pause';
+      btn.className = isPaused ? 'text-xs bg-amber-500 text-slate-950 px-2 py-0.5 rounded font-bold' : 'text-xs bg-teal-800 hover:bg-teal-700 text-teal-200 px-2 py-0.5 rounded transition';
+    }
+
+    function submitTestPrompt() {
+      const count = Object.keys(userAnswers).length;
+      if (confirm(`You have answered ${count} out of 100 questions.\nAre you sure you want to submit the Day 2 Mock Test?`)) {
+        calculateAndShowResults();
+      }
+    }
+
+    // CALCULATE & SHOW SCORECARD / SOLUTION REVIEW
+    function calculateAndShowResults() {
+      clearInterval(timerInterval);
+      document.getElementById('testView').classList.add('hidden');
+      document.getElementById('testNavControls').classList.add('hidden');
+      document.getElementById('resultsView').classList.remove('hidden');
+
+      let correct = 0;
+      const reviewContainer = document.getElementById('reviewContainer');
+      reviewContainer.innerHTML = '';
+
+      questions.forEach(q => {
+        const userChoice = userAnswers[q.num];
+        const isCorrect = userChoice === q.correct;
+        if (isCorrect) correct++;
+
+        const card = document.createElement('div');
+        card.className = `p-4 rounded-xl border ${isCorrect ? 'bg-emerald-50/60 border-emerald-200' : 'bg-rose-50/60 border-rose-200'} space-y-2 card-print ${q.isUrdu ? 'font-urdu' : ''}`;
+        
+        card.innerHTML = `
+          <div class="flex justify-between items-center text-xs font-bold no-print">
+            <span class="text-slate-700">Q${q.num} (${q.subject})</span>
+            <span class="${isCorrect ? 'text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded' : 'text-rose-700 bg-rose-100 px-2 py-0.5 rounded'}">
+              ${isCorrect ? '✓ Correct' : '✕ Incorrect / Blank'}
+            </span>
+          </div>
+          <div class="text-sm font-semibold text-slate-800">${q.text}</div>
+          <div class="text-xs space-y-1 mt-2 border-t pt-2 border-slate-200/60">
+            <p><span class="font-bold text-slate-600">Your Answer:</span> ${userChoice !== undefined ? `${String.fromCharCode(65 + userChoice)}. ${q.options[userChoice]}` : '<i class="text-rose-500">Not Answered</i>'}</p>
+            <p><span class="font-bold text-emerald-700">Correct Answer:</span> ${String.fromCharCode(65 + q.correct)}. ${q.options[q.correct]}</p>
+            <div class="bg-white p-2.5 rounded-lg border border-slate-200 text-slate-700 mt-1.5 text-xs">
+              <strong class="text-teal-900">Step-by-Step Solution:</strong> ${q.exp}
+            </div>
+          </div>
+        `;
+        reviewContainer.appendChild(card);
+      });
+
+      document.getElementById('scoreText').innerText = `${correct} / 100`;
+      document.getElementById('percentText').innerText = `${Math.round((correct / 100) * 100)}%`;
+      document.getElementById('correctCount').innerText = correct;
+      document.getElementById('incorrectCount').innerText = 100 - correct;
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // EXPORT TO PDF
+    function exportToPDF() {
+      const el = document.getElementById('appContent');
+      const opt = {
+        margin: [8, 8, 8, 8],
+        filename: `AKHSS_Day2_Mock_Test.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+      html2pdf().from(el).set(opt).save();
+    }
+  </script>
+</body>
+</html>

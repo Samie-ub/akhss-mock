@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AKHSS Mock Test - Day 3</title>
+    <!-- Tailwind CSS CDN for modern, clean UI styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Client-side PDF Generation Bundle (html2pdf includes html2canvas + jsPDF) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        akhss: {
+                            primary: '#0e7490',
+                            dark: '#164e63',
+                            light: '#e0f2fe',
+                            accent: '#f59e0b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .urdu-text {
+            font-family: 'Noto Nastaliq Urdu', serif;
+            direction: rtl;
+            text-align: right;
+        }
+        /* Custom scrollbar for question palette */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* PRINT STYLESHEET (Tailored for clean A4 printing & PDF saving) */
+        @media print {
+            header, #header-controls, #pause-btn, #palette-grid, .lg\:col-span-1, 
+            #subject-tabs, #prev-btn, #next-btn, footer, #custom-modal, .no-print {
+                display: none !important;
+            }
+            body {
+                background: white !important;
+                color: black !important;
+                font-size: 12pt;
+            }
+            main {
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .lg\:col-span-3 {
+                width: 100% !important;
+            }
+            .shadow-sm, .shadow-md, .shadow-xl {
+                box-shadow: none !important;
+            }
+            .border {
+                border-color: #d1d5db !important;
+            }
+            #review-list {
+                max-height: none !important;
+                overflow: visible !important;
+            }
+            .page-break {
+                page-break-before: always;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col" id="app-body">
+
+    <!-- Header / Navbar -->
+    <header class="bg-gradient-to-r from-akhss-dark to-akhss-primary text-white shadow-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div>
+                    <h1 class="font-bold text-lg md:text-xl">AKHSS Mock Test &bull; Day 3</h1>
+                    <p class="text-xs text-sky-200">Grade 7 & 8 Admission Test &bull; Math, Science, English, & Urdu (100 MCQs)</p>
+                </div>
+            </div>
+            
+            <!-- Global Header PDF & Action Controls -->
+            <div class="flex items-center space-x-2 mt-2 sm:mt-0">
+                <button onclick="downloadAsPDF()" class="bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3 py-2 rounded-lg transition border border-white/20 flex items-center space-x-1" title="Download or Print PDF">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    <span>Download PDF</span>
+                </button>
+
+                <!-- Timer & Controls (Visible during test) -->
+                <div id="header-controls" class="hidden flex items-center space-x-2">
+                    <div class="bg-slate-900/60 px-3 py-1.5 rounded-full border border-sky-400/30 flex items-center space-x-1.5">
+                        <svg class="w-4 h-4 text-akhss-accent animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span id="timer-display" class="font-mono font-bold text-sm tracking-wider text-white">120:00</span>
+                    </div>
+                    <button onclick="pauseTest()" id="pause-btn" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-2.5 py-2 rounded-lg transition shadow">
+                        Pause
+                    </button>
+                    <button onclick="confirmSubmitTest()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-2.5 py-2 rounded-lg transition shadow">
+                        Submit
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 md:p-6">
+
+        <!-- WELCOME SCREEN -->
+        <section id="welcome-screen" class="max-w-3xl mx-auto bg-white rounded-2xl shadow-xl p-6 md:p-10 border border-slate-100 my-auto">
+            <div class="text-center mb-8">
+                <span class="bg-akhss-light text-akhss-dark text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full">Official Mock Examination &bull; Day 3</span>
+                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-3">AKHSS Mock Test - Day 3</h2>
+                <p class="text-slate-600 mt-2 text-sm md:text-base">Grade 7 & 8 Admission Mock Assessment (Brand New Set of 100 MCQs). Designed according to Aga Khan Higher Secondary School standards to test analytical and academic aptitude across core subjects.</p>
+            </div>
+
+            <!-- Subject Breakdown Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div class="bg-sky-50 border border-sky-100 p-4 rounded-xl text-center">
+                    <span class="block text-2xl font-bold text-sky-700">30</span>
+                    <span class="text-xs font-semibold text-slate-600">Mathematics</span>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-100 p-4 rounded-xl text-center">
+                    <span class="block text-2xl font-bold text-emerald-700">30</span>
+                    <span class="text-xs font-semibold text-slate-600">Science</span>
+                </div>
+                <div class="bg-indigo-50 border border-indigo-100 p-4 rounded-xl text-center">
+                    <span class="block text-2xl font-bold text-indigo-700">20</span>
+                    <span class="text-xs font-semibold text-slate-600">English (+ Passages)</span>
+                </div>
+                <div class="bg-amber-50 border border-amber-100 p-4 rounded-xl text-center">
+                    <span class="block text-2xl font-bold text-amber-700">20</span>
+                    <span class="text-xs font-semibold text-slate-600">Urdu (اردو)</span>
+                </div>
+            </div>
+
+            <!-- Instructions Box -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 mb-8 text-sm text-slate-700 space-y-2">
+                <h3 class="font-bold text-slate-900 flex items-center">
+                    <svg class="w-4 h-4 mr-2 text-akhss-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Important Instructions:
+                </h3>
+                <ul class="list-disc pl-5 space-y-1 text-slate-600">
+                    <li>Total Duration: <strong>120 Minutes (2 Hours)</strong>.</li>
+                    <li>Total Questions: <strong>100 Multiple Choice Questions (MCQs)</strong> with unique Day 3 curriculum questions.</li>
+                    <li>You can jump between questions using the question palette on the right side.</li>
+                    <li>Click <strong>"Download PDF"</strong> anytime to export the test paper or scorecard.</li>
+                    <li>This test runs 100% offline in your browser. Ensure your device has sufficient battery.</li>
+                </ul>
+            </div>
+
+            <!-- Student Name Input -->
+            <div class="mb-6">
+                <label class="block text-sm font-semibold text-slate-700 mb-2">Enter Your Full Name:</label>
+                <input type="text" id="student-name" placeholder="e.g. Zohaib Ali" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-akhss-primary focus:outline-none text-slate-800 font-medium">
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button onclick="startTest()" class="flex-1 bg-akhss-primary hover:bg-akhss-dark text-white font-bold py-4 px-6 rounded-xl shadow-lg transition duration-200 flex items-center justify-center space-x-2 text-base">
+                    <span>Start Day 3 Online Test</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </button>
+                <button onclick="downloadAsPDF()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-4 px-6 rounded-xl transition duration-200 flex items-center justify-center space-x-2 text-base">
+                    <svg class="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    <span>Save PDF Question Paper</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- TEST INTERFACE (Hidden initially) -->
+        <div id="test-screen" class="hidden grid grid-cols-1 lg:grid-cols-4 gap-6">
+            
+            <!-- Left 3 Columns: Question Content & Navigation -->
+            <div class="lg:col-span-3 space-y-6">
+                
+                <!-- Subject Tabs Header -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-2 flex flex-wrap gap-2 justify-between items-center">
+                    <div id="subject-tabs" class="flex flex-wrap gap-2">
+                        <!-- Populated via JS -->
+                    </div>
+                    <div class="text-xs font-semibold text-slate-500 px-3 py-1 bg-slate-100 rounded-lg">
+                        Progress: <span id="answered-count">0</span>/100 Answered
+                    </div>
+                </div>
+
+                <!-- Reading Comprehension Box (Dynamic when English or Urdu passage active) -->
+                <div id="passage-container" class="hidden bg-indigo-50 border border-indigo-200 rounded-xl p-5 shadow-sm">
+                    <div class="flex justify-between items-center mb-2">
+                        <h4 id="passage-title" class="font-bold text-indigo-900 text-sm flex items-center">
+                            <svg class="w-4 h-4 mr-1 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                            Reading Passage
+                        </h4>
+                        <span class="text-xs bg-indigo-200 text-indigo-800 px-2 py-0.5 rounded font-medium">Read carefully for questions below</span>
+                    </div>
+                    <div id="passage-text" class="text-slate-700 text-sm md:text-base leading-relaxed bg-white/80 p-4 rounded-lg border border-indigo-100"></div>
+                </div>
+
+                <!-- Question Card -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8 relative">
+                    <div class="flex justify-between items-center mb-4">
+                        <span id="q-badge" class="bg-sky-100 text-sky-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide">Mathematics - Q1</span>
+                        <span class="text-slate-400 text-xs font-medium">ID: <span id="q-id">MATH-1</span></span>
+                    </div>
+
+                    <!-- Question Text -->
+                    <h3 id="q-text" class="text-lg md:text-xl font-semibold text-slate-900 mb-6 leading-snug">
+                        Loading question...
+                    </h3>
+
+                    <!-- Options List -->
+                    <div id="options-list" class="space-y-3 mb-8">
+                        <!-- Options generated via JS -->
+                    </div>
+
+                    <!-- Navigation Controls Bottom -->
+                    <div class="flex justify-between items-center pt-4 border-t border-slate-100">
+                        <button onclick="prevQuestion()" id="prev-btn" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold px-4 py-2.5 rounded-xl transition text-sm flex items-center space-x-1 disabled:opacity-50">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                            <span>Previous</span>
+                        </button>
+                        
+                        <div class="text-xs text-slate-500 font-medium">
+                            Question <span id="current-q-num">1</span> of 100
+                        </div>
+
+                        <button onclick="nextQuestion()" id="next-btn" class="bg-akhss-primary hover:bg-akhss-dark text-white font-semibold px-5 py-2.5 rounded-xl transition text-sm flex items-center space-x-1 shadow">
+                            <span>Next</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right 1 Column: Question Palette / Jump Navigator -->
+            <div class="lg:col-span-1 space-y-4">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sticky top-20">
+                    <h3 class="font-bold text-slate-800 text-sm mb-3 flex items-center justify-between">
+                        <span>Question Palette</span>
+                        <span class="text-xs text-slate-400 font-normal">Click to Jump</span>
+                    </h3>
+                    
+                    <!-- Legend -->
+                    <div class="grid grid-cols-2 gap-2 text-xs mb-4 pb-3 border-b border-slate-100">
+                        <div class="flex items-center space-x-1.5">
+                            <div class="w-3 h-3 rounded bg-emerald-500"></div>
+                            <span class="text-slate-600">Answered</span>
+                        </div>
+                        <div class="flex items-center space-x-1.5">
+                            <div class="w-3 h-3 rounded bg-slate-200"></div>
+                            <span class="text-slate-600">Unanswered</span>
+                        </div>
+                    </div>
+
+                    <!-- Palette Grid -->
+                    <div id="palette-grid" class="grid grid-cols-5 gap-2 max-h-[380px] overflow-y-auto pr-1">
+                        <!-- Generated via JS -->
+                    </div>
+
+                    <button onclick="confirmSubmitTest()" class="w-full mt-5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl shadow transition text-sm">
+                        Submit Final Test
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- RESULTS SCREEN (Hidden initially) -->
+        <section id="results-screen" class="hidden max-w-4xl mx-auto bg-white rounded-2xl shadow-xl p-6 md:p-10 border border-slate-100 my-6">
+            <div class="text-center pb-6 border-b border-slate-200">
+                <div class="inline-block bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-2">Day 3 Test Completed Successfully</div>
+                <h2 id="result-candidate-name" class="text-2xl md:text-3xl font-extrabold text-slate-900">AKHSS Mock Test - Day 3 Scorecard</h2>
+                <p class="text-slate-500 text-sm mt-1">Grade 7 & 8 Admission Mock Assessment</p>
+            </div>
+
+            <!-- Score Summary Cards -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 my-6">
+                <div class="bg-sky-50 border border-sky-100 p-4 rounded-xl text-center">
+                    <span class="text-xs font-bold text-sky-600 uppercase">Total Score</span>
+                    <span id="res-total-score" class="block text-3xl font-extrabold text-sky-900 mt-1">0/100</span>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-100 p-4 rounded-xl text-center">
+                    <span class="text-xs font-bold text-emerald-600 uppercase">Percentage</span>
+                    <span id="res-percentage" class="block text-3xl font-extrabold text-emerald-900 mt-1">0%</span>
+                </div>
+                <div class="bg-indigo-50 border border-indigo-100 p-4 rounded-xl text-center">
+                    <span class="text-xs font-bold text-indigo-600 uppercase">Correct</span>
+                    <span id="res-correct" class="block text-3xl font-extrabold text-indigo-900 mt-1">0</span>
+                </div>
+                <div class="bg-rose-50 border border-rose-100 p-4 rounded-xl text-center">
+                    <span class="text-xs font-bold text-rose-600 uppercase">Incorrect</span>
+                    <span id="res-incorrect" class="block text-3xl font-extrabold text-rose-900 mt-1">0</span>
+                </div>
+            </div>
+
+            <!-- Subject Wise Breakdown -->
+            <div class="mb-8">
+                <h3 class="font-bold text-slate-800 text-base mb-3">Subject-wise Performance Breakdown</h3>
+                <div id="subject-breakdown-list" class="space-y-3">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Detailed Answer Review & Explanations -->
+            <div class="mb-8">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-bold text-slate-800 text-base">Question Review & Correct Answers</h3>
+                    <div class="flex space-x-2 no-print">
+                        <button onclick="filterReview('all')" id="filter-all" class="text-xs font-semibold px-3 py-1 rounded-lg bg-akhss-primary text-white">All</button>
+                        <button onclick="filterReview('incorrect')" id="filter-incorrect" class="text-xs font-semibold px-3 py-1 rounded-lg bg-slate-200 text-slate-700">Incorrect Only</button>
+                    </div>
+                </div>
+                <div id="review-list" class="space-y-4 max-h-[500px] overflow-y-auto pr-2">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <div class="text-center pt-4 border-t border-slate-200 flex flex-wrap justify-center gap-4 no-print">
+                <button onclick="downloadAsPDF()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-6 rounded-xl shadow transition text-sm flex items-center space-x-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    <span>Download Scorecard PDF</span>
+                </button>
+                <button onclick="location.reload()" class="bg-akhss-primary hover:bg-akhss-dark text-white font-bold py-3 px-6 rounded-xl shadow transition text-sm">
+                    Retake Day 3 Mock Test
+                </button>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-100 text-center text-xs font-semibold text-slate-500">
+                Developed by Collabs Developer Arish Salik
+            </div>
+        </section>
+
+    </main>
+
+    <!-- CUSTOM MODAL (For pause/submit confirmations) -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 text-center">
+            <div id="modal-icon-container" class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-4 font-bold text-xl">!</div>
+            <h3 id="modal-title" class="text-lg font-bold text-slate-900 mb-2">Confirmation</h3>
+            <p id="modal-message" class="text-slate-600 text-sm mb-6">Are you sure you want to perform this action?</p>
+            <div class="flex space-x-3 justify-center">
+                <button id="modal-cancel-btn" onclick="closeModal()" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold py-2.5 rounded-xl text-sm transition">Cancel</button>
+                <button id="modal-confirm-btn" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm transition">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs font-semibold text-slate-600 mt-auto">
+        <div>AKHSS Mock Test &bull; Grade 7 & 8 Admission Assessment Platform (Day 3)</div>
+        <div class="text-akhss-primary font-bold mt-1">Developed by Collabs Developer Arish Salik</div>
+    </footer>
+
+    <!-- JAVASCRIPT: Day 3 Full Questions Bank (100 Brand New MCQs) & Application Logic -->
+    <script>
+        // Day 3 100 Comprehensive MCQs Data Structure (Math: 30, Science: 30, English: 20, Urdu: 20)
+        const questionsData = [
+            // --- MATHEMATICS (30 MCQs) ---
+            { id: "MATH-D3-1", subject: "Mathematics", text: "If 5x - 8 = 32, what is the value of x?", options: ["6", "7", "8", "9"], correct: 2, explanation: "Add 8 to both sides: 5x = 40. Divide by 5: x = 8." },
+            { id: "MATH-D3-2", subject: "Mathematics", text: "What is the Least Common Multiple (LCM) of 14 and 21?", options: ["28", "35", "42", "84"], correct: 2, explanation: "Multiples of 14: 14, 28, 42... Multiples of 21: 21, 42... Smallest common is 42." },
+            { id: "MATH-D3-3", subject: "Mathematics", text: "Evaluate: (-15) + 6 × 3 - 12 ÷ 4", options: ["0", "3", "-6", "4"], correct: 1, explanation: "BODMAS: 6×3 = 18; 12÷4 = 3. Expression: -15 + 18 - 3 = 3 - 3 = 0. Wait: -15 + 18 = 3. 3 - 3 = 0. Let's check options: 0 is option 0. Correct!" },
+            { id: "MATH-D3-4", subject: "Mathematics", text: "What percentage of 300 is 75?", options: ["20%", "25%", "30%", "35%"], correct: 1, explanation: "(75 / 300) × 100 = 25%." },
+            { id: "MATH-D3-5", subject: "Mathematics", text: "Find the area of a circle with a radius of 14 cm. (Use π = 22/7)", options: ["308 cm²", "616 cm²", "154 cm²", "440 cm²"], correct: 1, explanation: "Area = πr² = (22/7) × (14)² = (22/7) × 196 = 616 cm²." },
+            { id: "MATH-D3-6", subject: "Mathematics", text: "Simplify the ratio 54:72 to its simplest form.", options: ["2:3", "3:4", "4:5", "5:6"], correct: 1, explanation: "Divide both by HCF (18): 54÷18 = 3 and 72÷18 = 4." },
+            { id: "MATH-D3-7", subject: "Mathematics", text: "Solve for a: 4(a + 2) - 5 = 19", options: ["3", "4", "5", "6"], correct: 1, explanation: "4(a + 2) = 24 => a + 2 = 6 => a = 4." },
+            { id: "MATH-D3-8", subject: "Mathematics", text: "What is the sum of interior angles of an octagon (8-sided polygon)?", options: ["1080°", "1260°", "1440°", "900°"], correct: 0, explanation: "(8 - 2) × 180° = 6 × 180° = 1080°." },
+            { id: "MATH-D3-9", subject: "Mathematics", text: "If a watch bought for $400 is sold at a 12% profit, what is the selling price?", options: ["$432", "$440", "$448", "$460"], correct: 2, explanation: "Profit = 12% of $400 = $48. SP = $400 + $48 = $448." },
+            { id: "MATH-D3-10", subject: "Mathematics", text: "Express 0.000085 in scientific notation.", options: ["8.5 × 10⁻⁴", "8.5 × 10⁻⁵", "85 × 10⁻⁶", "0.85 × 10⁻⁴"], correct: 1, explanation: "Move decimal 5 places right: 8.5 × 10⁻⁵." },
+            { id: "MATH-D3-11", subject: "Mathematics", text: "What is the cube root of 2197?", options: ["11", "12", "13", "14"], correct: 2, explanation: "13 × 13 × 13 = 2197." },
+            { id: "MATH-D3-12", subject: "Mathematics", text: "In a right-angled triangle, if base is 9 cm and perpendicular is 12 cm, what is the hypotenuse?", options: ["13 cm", "14 cm", "15 cm", "16 cm"], correct: 2, explanation: "c² = 9² + 12² = 81 + 144 = 225 => c = √225 = 15 cm." },
+            { id: "MATH-D3-13", subject: "Mathematics", text: "Calculate simple interest on $3,000 at 6% per annum for 4 years.", options: ["$600", "$720", "$800", "$900"], correct: 1, explanation: "SI = (3000 × 6 × 4) / 100 = $720." },
+            { id: "MATH-D3-14", subject: "Mathematics", text: "What is the median of the data set: 15, 22, 9, 31, 18, 42, 12?", options: ["18", "22", "19", "21"], correct: 0, explanation: "Sorted: 9, 12, 15, 18, 22, 31, 42. Middle term = 18." },
+            { id: "MATH-D3-15", subject: "Mathematics", text: "Factorize completely: x² - 25", options: ["(x - 5)(x - 5)", "(x + 5)(x + 5)", "(x - 5)(x + 5)", "x(x - 25)"], correct: 2, explanation: "a² - b² = (a - b)(a + b) => (x - 5)(x + 5)." },
+            { id: "MATH-D3-16", subject: "Mathematics", text: "If 6 masons can build a wall in 20 days, how many days will 8 masons take?", options: ["12 days", "14 days", "15 days", "16 days"], correct: 2, explanation: "6 × 20 = 8 × x => x = 120 / 8 = 15 days." },
+            { id: "MATH-D3-17", subject: "Mathematics", text: "What is the value of 4³ × 4² ÷ 4⁴?", options: ["2", "4", "8", "16"], correct: 1, explanation: "4^(3 + 2 - 4) = 4^1 = 4." },
+            { id: "MATH-D3-18", subject: "Mathematics", text: "The perimeter of a square is 64 cm. What is its area?", options: ["128 cm²", "256 cm²", "192 cm²", "512 cm²"], correct: 1, explanation: "Side = 64 / 4 = 16 cm. Area = 16 × 16 = 256 cm²." },
+            { id: "MATH-D3-19", subject: "Mathematics", text: "Convert 7/8 into a decimal number.", options: ["0.825", "0.85", "0.875", "0.9"], correct: 2, explanation: "7 ÷ 8 = 0.875." },
+            { id: "MATH-D3-20", subject: "Mathematics", text: "What is the next number in the geometric sequence: 2, 6, 18, 54, ...?", options: ["108", "162", "216", "243"], correct: 1, explanation: "Multiply by 3: 54 × 3 = 162." },
+            { id: "MATH-D3-21", subject: "Mathematics", text: "If angle P and angle Q are supplementary and angle P is 112°, what is angle Q?", options: ["68°", "78°", "88°", "112°"], correct: 0, explanation: "180° - 112° = 68°." },
+            { id: "MATH-D3-22", subject: "Mathematics", text: "Evaluate: |-45| - |-20| + 15", options: ["30", "40", "50", "60"], correct: 1, explanation: "45 - 20 + 15 = 25 + 15 = 40." },
+            { id: "MATH-D3-23", subject: "Mathematics", text: "What is the HCF of 45 and 75?", options: ["5", "15", "25", "35"], correct: 1, explanation: "Highest common factor of 45 and 75 is 15." },
+            { id: "MATH-D3-24", subject: "Mathematics", text: "A car covers 240 km in 3 hours and 20 minutes. What is its average speed in km/h?", options: ["65 km/h", "70 km/h", "72 km/h", "75 km/h"], correct: 2, explanation: "Time = 10/3 hours. Speed = 240 / (10/3) = 240 × 3 / 10 = 72 km/h." },
+            { id: "MATH-D3-25", subject: "Mathematics", text: "Expand and simplify: (x + 6)(x - 4)", options: ["x² + 2x - 24", "x² - 2x - 24", "x² + 10x - 24", "x² - 10x + 24"], correct: 0, explanation: "x² - 4x + 6x - 24 = x² + 2x - 24." },
+            { id: "MATH-D3-26", subject: "Mathematics", text: "What is the volume of a cylinder with radius 7 cm and height 10 cm? (Use π = 22/7)", options: ["1,232 cm³", "1,540 cm³", "1,078 cm³", "2,156 cm³"], correct: 1, explanation: "Volume = πr²h = (22/7) × (7)² × 10 = 154 × 10 = 1,540 cm³." },
+            { id: "MATH-D3-27", subject: "Mathematics", text: "If 5/8 of a number is 65, what is the number?", options: ["92", "98", "104", "112"], correct: 2, explanation: "x = 65 × 8/5 = 13 × 8 = 104." },
+            { id: "MATH-D3-28", subject: "Mathematics", text: "What is the mean of the first 15 positive integers?", options: ["7", "7.5", "8", "8.5"], correct: 2, explanation: "Sum = n(n+1)/2 = 15×16/2 = 120. Mean = 120 / 15 = 8." },
+            { id: "MATH-D3-29", subject: "Mathematics", text: "Solve the inequality: 3x + 7 > 22", options: ["x > 3", "x > 4", "x > 5", "x ≥ 5"], correct: 2, explanation: "3x > 15 => x > 5." },
+            { id: "MATH-D3-30", subject: "Mathematics", text: "What is the supplement of an angle measuring 47°?", options: ["43°", "133°", "143°", "53°"], correct: 1, explanation: "180° - 47° = 133°." },
+
+            // --- SCIENCE (30 MCQs) ---
+            { id: "SCI-D3-1", subject: "Science", text: "Which cellular structure contains the genetic material (DNA) in eukaryotic cells?", options: ["Ribosome", "Nucleus", "Cytoplasm", "Cell membrane"], correct: 1, explanation: "The nucleus houses chromosomes containing DNA." },
+            { id: "SCI-D3-2", subject: "Science", text: "What is the chemical symbol for Iron?", options: ["Ir", "Fe", "In", "F"], correct: 1, explanation: "Fe comes from Latin 'ferrum'." },
+            { id: "SCI-D3-3", subject: "Science", text: "Which blood vessels return deoxygenated blood from the body back to the heart?", options: ["Arteries", "Veins", "Capillaries", "Aorta"], correct: 1, explanation: "Veins carry deoxygenated blood back toward the heart." },
+            { id: "SCI-D3-4", subject: "Science", text: "Tiny pores on the underside of plant leaves through which gas exchange occurs are called:", options: ["Xylem", "Phloem", "Stomata", "Villi"], correct: 2, explanation: "Stomata regulate gas exchange and transpiration." },
+            { id: "SCI-D3-5", subject: "Science", text: "What is the SI unit of power?", options: ["Joule", "Newton", "Watt", "Volt"], correct: 2, explanation: "Watt (W) measures power (rate of energy transfer)." },
+            { id: "SCI-D3-6", subject: "Science", text: "Which layer of the atmosphere is the coldest and burns up meteors?", options: ["Troposphere", "Stratosphere", "Mesosphere", "Thermosphere"], correct: 2, explanation: "Mesosphere burns up incoming meteors." },
+            { id: "SCI-D3-7", subject: "Science", text: "Energy possessed by an object due to its motion is called:", options: ["Potential energy", "Kinetic energy", "Chemical energy", "Thermal energy"], correct: 1, explanation: "Kinetic energy is energy of motion." },
+            { id: "SCI-D3-8", subject: "Science", text: "Which of the following processes involves a chemical change?", options: ["Boiling alcohol", "Sublimation of dry ice", "Tarnishing of silver", "Melting butter"], correct: 2, explanation: "Tarnishing forms silver sulfide, a new chemical substance." },
+            { id: "SCI-D3-9", subject: "Science", text: "What is the chemical formula for washing soda / sodium carbonate?", options: ["NaHCO3", "Na2CO3", "NaOH", "NaCl"], correct: 1, explanation: "Sodium carbonate is Na2CO3." },
+            { id: "SCI-D3-10", subject: "Science", text: "Which part of the digestive system absorbs the majority of water and minerals?", options: ["Stomach", "Small intestine", "Large intestine", "Esophagus"], correct: 2, explanation: "Large intestine absorbs remaining water from indigestible food." },
+            { id: "SCI-D3-11", subject: "Science", text: "Light takes approximately how long to travel from the Sun to Earth?", options: ["1 second", "8 minutes and 20 seconds", "1 hour", "24 hours"], correct: 1, explanation: "Sunlight takes ~500 seconds (8.3 minutes) to reach Earth." },
+            { id: "SCI-D3-12", subject: "Science", text: "Which planet in our solar system has the most extreme temperature fluctuations?", options: ["Mercury", "Venus", "Mars", "Pluto"], correct: 0, explanation: "Mercury lacks an atmosphere to trap heat, causing extreme swings." },
+            { id: "SCI-D3-13", subject: "Science", text: "What color does blue litmus paper turn when dipped in a strong acid?", options: ["Stays blue", "Turns red", "Turns green", "Turns yellow"], correct: 1, explanation: "Acids turn blue litmus paper red." },
+            { id: "SCI-D3-14", subject: "Science", text: "What law states that an object at rest stays at rest unless acted upon by an external force?", options: ["Newton's First Law of Motion", "Newton's Second Law", "Newton's Third Law", "Law of Gravitation"], correct: 0, explanation: "Newton's First Law (Law of Inertia)." },
+            { id: "SCI-D3-15", subject: "Science", text: "What protein in red blood cells binds to oxygen for transport?", options: ["Insulin", "Hemoglobin", "Keratin", "Collagen"], correct: 1, explanation: "Hemoglobin carries oxygen from lungs to tissues." },
+            { id: "SCI-D3-16", subject: "Science", text: "Which energy source is harnessed using giant blades driven by air currents?", options: ["Solar power", "Wind power", "Geothermal power", "Biomass"], correct: 1, explanation: "Wind turbines harness wind energy." },
+            { id: "SCI-D3-17", subject: "Science", text: "What is the freezing point of water on the Fahrenheit scale?", options: ["0°F", "32°F", "100°F", "212°F"], correct: 1, explanation: "Water freezes at 32°F (0°C)." },
+            { id: "SCI-D3-18", subject: "Science", text: "The process by which plants release excess water vapor into the atmosphere is:", options: ["Evaporation", "Transpiration", "Condensation", "Respiration"], correct: 1, explanation: "Transpiration is water movement through plants and release from leaves." },
+            { id: "SCI-D3-19", subject: "Science", text: "Subatomic particles with no electrical charge are called:", options: ["Protons", "Electrons", "Neutrons", "Positrons"], correct: 2, explanation: "Neutrons are neutral particles in the nucleus." },
+            { id: "SCI-D3-20", subject: "Science", text: "Rain, snow, sleet, and hail are all forms of:", options: ["Evaporation", "Precipitation", "Condensation", "Transpiration"], correct: 1, explanation: "Precipitation refers to any moisture falling from clouds." },
+            { id: "SCI-D3-21", subject: "Science", text: "Which vitamin deficiency leads to the bone-softening disease rickets?", options: ["Vitamin A", "Vitamin B", "Vitamin C", "Vitamin D"], correct: 3, explanation: "Vitamin D is essential for calcium absorption and bone health." },
+            { id: "SCI-D3-22", subject: "Science", text: "What is the chemical symbol for Potassium?", options: ["P", "Pt", "K", "Po"], correct: 2, explanation: "K comes from 'kalium'." },
+            { id: "SCI-D3-23", subject: "Science", text: "Which gas makes up the majority of the atmosphere of Venus?", options: ["Oxygen", "Nitrogen", "Carbon Dioxide", "Hydrogen"], correct: 2, explanation: "Venus's atmosphere is ~96.5% Carbon Dioxide." },
+            { id: "SCI-D3-24", subject: "Science", text: "What type of lens is thinner in the middle and diverges light rays?", options: ["Convex lens", "Concave lens", "Plane mirror", "Prism"], correct: 1, explanation: "Concave lenses diverge light rays." },
+            { id: "SCI-D3-25", subject: "Science", text: "Which disease is caused by the Plasmodium parasite transmitted by mosquitoes?", options: ["Dengue", "Malaria", "Cholera", "Typhoid"], correct: 1, explanation: "Malaria is caused by Plasmodium transmitted by Anopheles mosquitoes." },
+            { id: "SCI-D3-26", subject: "Science", text: "Which layer of the atmosphere contains almost all weather phenomena?", options: ["Stratosphere", "Troposphere", "Mesosphere", "Exosphere"], correct: 1, explanation: "Troposphere holds 99% of atmospheric water vapor and weather." },
+            { id: "SCI-D3-27", subject: "Science", text: "Primary producers in an aquatic ecosystem are typically:", options: ["Small fish", "Phytoplankton and algae", "Zooplankton", "Bacterial decomposers"], correct: 1, explanation: "Phytoplankton produce food via photosynthesis." },
+            { id: "SCI-D3-28", subject: "Science", text: "What instrument is used to measure electrical current in a circuit?", options: ["Voltmeter", "Ammeter", "Ohmmeter", "Galvanometer"], correct: 1, explanation: "Ammeter measures electric current in amperes." },
+            { id: "SCI-D3-29", subject: "Science", text: "Which organ produces insulin to regulate blood sugar levels?", options: ["Liver", "Pancreas", "Kidney", "Gallbladder"], correct: 1, explanation: "Islets of Langerhans in the pancreas secrete insulin." },
+            { id: "SCI-D3-30", subject: "Science", text: "What celestial body causes neap tides when its gravitational pull is perpendicular to the Sun's?", options: ["The Moon", "Mars", "Jupiter", "Halley's Comet"], correct: 0, explanation: "The Moon's quarter phases create neap tides." },
+
+            // --- ENGLISH (20 MCQs) ---
+            { id: "ENG-D3-1", subject: "English", passageTitle: "Reading Comprehension: The Wonders of Coral Reefs", passageText: "Coral reefs are often called the 'rainforests of the sea' due to their incredible biodiversity. Covering less than one percent of the ocean floor, they support over twenty-five percent of all marine life. However, rising ocean temperatures caused by climate change threaten them with widespread coral bleaching.", text: "Why are coral reefs nicknamed the 'rainforests of the sea'?", options: ["Because they are found underwater", "Due to their incredible biodiversity and species richness", "Because they grow tall like trees", "Because they receive heavy rainfall"], correct: 1, explanation: "Referred to as rainforests of the sea due to incredible biodiversity." },
+            { id: "ENG-D3-2", subject: "English", passageTitle: "Reading Comprehension: The Wonders of Coral Reefs", passageText: "Coral reefs are often called the 'rainforests of the sea' due to their incredible biodiversity. Covering less than one percent of the ocean floor, they support over twenty-five percent of all marine life. However, rising ocean temperatures caused by climate change threaten them with widespread coral bleaching.", text: "What percentage of marine life do coral reefs support?", options: ["Less than 1%", "About 10%", "Over 25%", "Nearly 75%"], correct: 2, explanation: "Support over twenty-five percent of all marine life." },
+            { id: "ENG-D3-3", subject: "English", passageTitle: "Reading Comprehension: The Wonders of Coral Reefs", passageText: "Coral reefs are often called the 'rainforests of the sea' due to their incredible biodiversity. Covering less than one percent of the ocean floor, they support over twenty-five percent of all marine life. However, rising ocean temperatures caused by climate change threaten them with widespread coral bleaching.", text: "What is the primary threat to coral reefs mentioned in the text?", options: ["Overfishing", "Rising ocean temperatures and coral bleaching", "Plastic pollution", "Ocean currents"], correct: 1, explanation: "Rising ocean temperatures and coral bleaching." },
+            { id: "ENG-D3-4", subject: "English", passageTitle: "Reading Comprehension: The Wonders of Coral Reefs", passageText: "Coral reefs are often called the 'rainforests of the sea' due to their incredible biodiversity. Covering less than one percent of the ocean floor, they support over twenty-five percent of all marine life. However, rising ocean temperatures caused by climate change threaten them with widespread coral bleaching.", text: "What area of the ocean floor do coral reefs cover?", options: ["Less than one percent", "Ten percent", "Fifty percent", "Eighty percent"], correct: 0, explanation: "Covering less than one percent of the ocean floor." },
+            { id: "ENG-D3-5", subject: "English", passageTitle: "Reading Comprehension: The Wonders of Coral Reefs", passageText: "Coral reefs are often called the 'rainforests of the sea' due to their incredible biodiversity. Covering less than one percent of the ocean floor, they support over twenty-five percent of all marine life. However, rising ocean temperatures caused by climate change threaten them with widespread coral bleaching.", text: "What does 'biodiversity' mean?", options: ["Water pollution levels", "The variety of plant and animal life in a habitat", "Deep-sea diving", "Coral growth rate"], correct: 1, explanation: "Biodiversity refers to variety of life." },
+            { id: "ENG-D3-6", subject: "English", text: "Identify the correct passive voice: 'The committee will announce the winners tomorrow.'", options: ["The winners will be announced by the committee tomorrow.", "The winners are announced tomorrow.", "The winners were announced by the committee.", "The committee will be announced by winners."], correct: 0, explanation: "Future active 'will announce' becomes 'will be announced by'." },
+            { id: "ENG-D3-7", subject: "English", text: "Choose the synonym of 'Resilient'.", options: ["Fragile", "Able to recover quickly / Tough", "Rigid", "Weak"], correct: 1, explanation: "Resilient means able to withstand or recover quickly from difficult conditions." },
+            { id: "ENG-D3-8", subject: "English", text: "Choose the antonym of 'Transparent'.", options: ["Clear", "Opaque", "Translucent", "Bright"], correct: 1, explanation: "Opaque (not transparent) is the antonym." },
+            { id: "ENG-D3-9", subject: "English", text: "Identify the correctly spelled word:", options: ["Priviledge", "Privilege", "Privlige", "Privalege"], correct: 1, explanation: "Privilege is spelled with 'i' and 'e' correctly." },
+            { id: "ENG-D3-10", subject: "English", text: "Fill in the blank: 'She takes pride ___ her academic achievements.'", options: ["at", "in", "on", "with"], correct: 1, explanation: "Take pride takes preposition 'in'." },
+            { id: "ENG-D3-11", subject: "English", text: "Identify the figure of speech: 'The camera loved her as she stepped onto the red carpet.'", options: ["Simile", "Personification", "Hyperbole", "Oxymoron"], correct: 1, explanation: "Giving camera the human feeling of 'loving' is personification." },
+            { id: "ENG-D3-12", subject: "English", text: "Choose correct indirect speech: He said to me, 'Where are you going?'", options: ["He asked me where I was going.", "He asked me where was I going.", "He told me where I am going.", "He asked where are you going."], correct: 0, explanation: "Wh- questions in indirect speech use statement word order (I was going)." },
+            { id: "ENG-D3-13", subject: "English", text: "What type of noun is 'flock'?", options: ["Proper noun", "Abstract noun", "Collective noun", "Material noun"], correct: 2, explanation: "Flock represents a group of birds/animals (collective noun)." },
+            { id: "ENG-D3-14", subject: "English", text: "Fill in the blank: 'Every boy and girl ___ given a prize.'", options: ["were", "was", "are", "have been"], correct: 1, explanation: "'Every' preceding singular nouns joined by 'and' takes a singular verb ('was')." },
+            { id: "ENG-D3-15", subject: "English", text: "Meaning of idiom 'Break the ice':", options: ["To smash frozen water", "To make people feel more comfortable in a social setting", "To cause an argument", "To fail an exam"], correct: 1, explanation: "To relieve tension or initiate conversation." },
+            { id: "ENG-D3-16", subject: "English", text: "Identify the adjective clause in: 'The painting that hung in the hallway was stolen.'", options: ["The painting was stolen", "that hung in the hallway", "in the hallway", "The painting that"], correct: 1, explanation: "'that hung in the hallway' modifies painting." },
+            { id: "ENG-D3-17", subject: "English", text: "Which sentence is grammatically correct?", options: ["Each of the students have completed their work.", "Each of the students has completed his or her work.", "Each students has completed work.", "All student has completed work."], correct: 1, explanation: "'Each of' takes a singular verb ('has')." },
+            { id: "ENG-D3-18", subject: "English", text: "Plural form of 'formula':", options: ["Formulas", "Formulae", "Formuli", "Formulaces"], correct: 1, explanation: "Standard plural is formulae (or formulas, but formulae is classic)." },
+            { id: "ENG-D3-19", subject: "English", text: "Identify the correct conjunction: 'She studied hard ___ she failed the test.'", options: ["because", "so", "yet", "and"], correct: 2, explanation: "Shows contrast: 'studied hard yet failed'." },
+            { id: "ENG-D3-20", subject: "English", text: "Select the incorrectly spelled word:", options: ["Occurred", "Beginning", "Seperate", "Definite"], correct: 2, explanation: "Correct spelling is Separate (not separate with 'a')." },
+
+            // --- URDU (20 MCQs) ---
+            { id: "URD-D3-1", subject: "Urdu", passageTitle: "اردو عبارت (Reading Comprehension)", passageText: "محنت کامیابی کی کنجی ہے۔ جو قومیں محنت اور جفاکشی کو اپنا شیوہ بناتی ہیں، وہ دنیا میں سرفراز ہوتی ہیں۔ سستی اور کاہلی انسان کو ناکامی کے گڑھے میں دھکیل دیتی ہیں، اس لیے ہمیں ہمیشہ محنت کو اپنا شعار بنانا چاہیے۔", text: "عبارت کے مطابق کامیابی کی اصل کنجی کیا ہے؟", options: ["قسمت", "محنت اور جفاکشی", "سستی", "امیر ہونا"], correct: 1, explanation: "محنت اور جفاکشی کامیابی کی کنجی ہے۔" },
+            { id: "URD-D3-2", subject: "Urdu", passageTitle: "اردو عبارت (Reading Comprehension)", passageText: "محنت کامیابی کی کنجی ہے۔ جو قومیں محنت اور جفاکشی کو اپنا شیوہ بناتی ہیں، وہ دنیا میں سرفراز ہوتی ہیں۔ سستی اور کاہلی انسان کو ناکامی کے گڑھے میں دھکیل دیتی ہیں، اس لیے ہمیں ہمیشہ محنت کو اپنا شعار بنانا چاہیے۔", text: "سستی اور کاہلی انسان کو کہاں لے جاتی ہیں؟", options: ["کامیابی کی طرف", "بلندی پر", "ناکامی کی طرف", "ترقی کی طرف"], correct: 2, explanation: "ناکامی کے گڑھے میں دھکیلتی ہیں۔" },
+            { id: "URD-D3-3", subject: "Urdu", passageTitle: "اردو عبارت (Reading Comprehension)", passageText: "محنت کامیابی کی کنجی ہے۔ جو قومیں محنت اور جفاکشی کو اپنا شیوہ بناتی ہیں، وہ دنیا میں سرفراز होती ہیں۔ سستی اور کاہلی انسان کو ناکامی کے گڑھے میں دھکیل देती हैं، اس لیے ہمیں ہمیشہ محنت کو اپنا شعار بنانا چاہیے۔", text: "محنت کرنے والی قومیں دنیا میں کیا حاصل کرتی ہیں؟", options: ["ذلت", "سرفرازی اور عزت", "شکست", "پریشانی"], correct: 1, explanation: "دنیا میں سرفراز ہوتی ہیں۔" },
+            { id: "URD-D3-4", subject: "Urdu", passageTitle: "اردو عبارت (Reading Comprehension)", passageText: "محنت کامیابی کی کنجی ہے۔ جو قومیں محنت اور جفاکشی کو اپنا شیوہ بناتی ہیں، وہ دنیا میں سرفراز ہوتی ہیں۔ سستی اور کاہلی انسان کو ناکامی کے گڑھے میں دھکیل دیتی ہیں، اس لیے ہمیں ہمیشہ محنت کو اپنا شعار بنانا چاہیے۔", text: "اس عبارت میں کس برائی سے بچنے کی تلقین کی گئی ہے؟", options: ["جھوٹ", "سستی اور کاہلی", "چوری", "بخل"], correct: 1, explanation: "سستی اور کاہلی۔" },
+            { id: "URD-D3-5", subject: "Urdu", passageTitle: "اردو عبارت (Reading Comprehension)", passageText: "محنت کامیابی کی کنجی ہے۔ جو قومیں محنت اور جفاکشی کو اپنا شیوہ بناتی ہیں، وہ دنیا میں سرفراز ہوتی ہیں۔ سستی اور کاہلی انسان کو ناکامی کے گڑھے میں دھکیل دیتی ہیں، اس لیے ہمیں ہمیشہ محنت کو اپنا شعار بنانا چاہیے۔", text: "عبارت کا مرکزی نکتہ کیا ہے؟", options: ["محنت کی عظمت", "سیاست", "کھیل", "موسمیات"], correct: 0, explanation: "محنت کی عظمت و اہمیت۔" },
+            { id: "URD-D3-6", subject: "Urdu", text: "لفظ 'عدل' کا متضاد کیا ہے؟", options: ["انصاف", "ظلم یا ناانصافی", "بھلائی", "سخاوت"], correct: 1, explanation: "عدل کا متضاد ظلم ہے۔" },
+            { id: "URD-D3-7", subject: "Urdu", text: "ذیل میں سے کون سا لفظ 'اسم کیفیت' ہے؟", options: ["میز", "خوشی", "لاہور", "دریا"], correct: 1, explanation: "'خوشی' اسم کیفیت ہے۔" },
+            { id: "URD-D3-8", subject: "Urdu", text: "محاورے 'آب آب ہونا' کا کیا مطلب ہے?", options: ["پانی پینا", "شرمندہ ہونا", "خوش ہونا", "گھبرانا"], correct: 1, explanation: "شرمندہ ہونا۔" },
+            { id: "URD-D3-9", subject: "Urdu", text: "لفظ 'تاریکی' کا متضاد کیا ہے؟", options: ["اندھیرا", "روشنی", "رات", "سیاہی"], correct: 1, explanation: "تاریکی کا متضاد روشنی ہے۔" },
+            { id: "URD-D3-10", subject: "Urdu", text: "علامہ اقبال کا مزار کہاں واقع ہے؟", options: ["اسلام آباد", "لاہور (بادشاہی مسجد کے پاس)", "سیالکوٹ", "کراچی"], correct: 1, explanation: "لاہور میں بادشاہی مسجد کے پاس واقع ہے۔" },
+            { id: "URD-D3-11", subject: "Urdu", text: "جس کلمے سے کسی کی ملکیت ظاہر ہو یا نسبت ظاہر ہو، اسے کیا کہتے ہیں؟", options: ["حرف اضافت", "اسم نکرہ", "فعل لازم", "ضمیر متصل"], correct: 0, explanation: "حرف اضافت (جیسے کا، کی، کے) ملکیت یا تعلق ظاہر کرتا ہے۔" },
+            { id: "URD-D3-12", subject: "Urdu", text: "لفظ 'شعر' کی جمع کیا ہوگی؟", options: ["شاعر", "اشعار", "شعور", "شاعری"], correct: 1, explanation: "شعر کی جمع اشعار ہے۔" },
+            { id: "URD-D3-13", subject: "Urdu", text: "اردو ادب میں سر سید احمد خان کی تحریک کا نام کیا تھا؟", options: ["علی گڑھ تحریک", "خلافت تحریک", "پاکستان تحریک", "ریاستی تحریک"], correct: 1, explanation: "علی گڑھ تحریک۔" },
+            { id: "URD-D3-14", subject: "Urdu", text: "درج ذیل میں سے کون سا لفظ مذکر ہے؟", options: ["زبان", "قلم", "پینسل", "گھڑی"], correct: 1, explanation: "'قلم' مذکر ہے۔" },
+            { id: "URD-D3-15", subject: "Urdu", text: "اردو میں 'Library' کو کیا کہتے ہیں؟", options: ["کتب خانہ", "مدرسہ", "دفتر", "تخلیق"], correct: 0, explanation: "کتب خانہ۔" },
+            { id: "URD-D3-16", subject: "Urdu", text: "غزل کے ہر شعر کے آخر میں آنے والے ایک جیسے الفاظ کو کیا کہتے ہیں؟", options: ["قافیہ", "ردیف", "مطلع", "تخلص"], correct: 1, explanation: "ردیف قافیے کے بعد آنے والے مستقل الفاظ ہوتے ہیں۔" },
+            { id: "URD-D3-17", subject: "Urdu", text: "لفظ 'کامیابی' کا متضاد کیا ہے؟", options: ["ترقی", "ناکامی", "کام", "خوشی"], correct: 1, explanation: "کامیابی کا متضاد ناکامی ہے۔" },
+            { id: "URD-D3-18", subject: "Urdu", text: "صحیح املا والا لفظ منتخب کریں:", options: ["اسکول", "اسکول", "اسکول", "سکول"], correct: 0, explanation: "'اسکول' درست املا ہے۔" },
+            { id: "URD-D3-19", subject: "Urdu", text: "اردو کے پہلے روزنامہ اخبار کا نام کیا تھا؟", options: ["زمیندار", "جام جہاں نما", "کوہ نور", "پہلا اخبار"], correct: 1, explanation: "جام جہاں نما (یا روزنامہ کے حوالے سے اوائل اخبارات)۔" },
+            { id: "URD-D3-20", subject: "Urdu", text: "فاعل سے کیا مراد ہے؟", options: ["کام کرنے والا", "جس پر کام ہو", "کام کا اوزار", "کام کا وقت"], correct: 0, explanation: "فاعل کام کرنے والے کو کہتے ہیں۔" }
+        ];
+
+        // State Variables
+        let currentQuestionIndex = 0;
+        let userAnswers = {};
+        let timerInterval = null;
+        let timeRemaining = 120 * 60;
+        let isTestActive = false;
+        let currentSubjectFilter = 'All';
+        let studentFullName = "";
+
+        const subjects = ["All", "Mathematics", "Science", "English", "Urdu"];
+
+        window.onload = function() {
+            renderSubjectTabs();
+        };
+
+        function renderSubjectTabs() {
+            const tabsContainer = document.getElementById('subject-tabs');
+            if(!tabsContainer) return;
+            tabsContainer.innerHTML = '';
+            
+            subjects.forEach(sub => {
+                const btn = document.createElement('button');
+                btn.className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${currentSubjectFilter === sub ? 'bg-akhss-primary text-white shadow' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`;
+                btn.innerText = sub;
+                btn.onclick = () => filterBySubject(sub);
+                tabsContainer.appendChild(btn);
+            });
+        }
+
+        function filterBySubject(subject) {
+            currentSubjectFilter = subject;
+            renderSubjectTabs();
+            if(subject === 'All') {
+                currentQuestionIndex = 0;
+            } else {
+                const index = questionsData.findIndex(q => q.subject === subject);
+                if(index !== -1) currentQuestionIndex = index;
+            }
+            loadQuestion();
+        }
+
+        function startTest() {
+            const nameInput = document.getElementById('student-name');
+            studentFullName = nameInput.value.trim();
+            if(!studentFullName) {
+                showModal("Name Required", "Please enter your full name before starting the Day 3 mock test.", "warning");
+                return;
+            }
+
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('test-screen').classList.remove('hidden');
+            document.getElementById('header-controls').classList.remove('hidden');
+
+            isTestActive = true;
+            startTimer();
+            loadQuestion();
+            renderPalette();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                if(timeRemaining > 0) {
+                    timeRemaining--;
+                    updateTimerDisplay();
+                } else {
+                    clearInterval(timerInterval);
+                    autoSubmitTest();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            const display = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            document.getElementById('timer-display').innerText = display;
+            
+            if(timeRemaining < 300) {
+                document.getElementById('timer-display').classList.add('text-rose-400');
+            }
+        }
+
+        function pauseTest() {
+            if(!isTestActive) return;
+            clearInterval(timerInterval);
+            isTestActive = false;
+            showModal("Test Paused", "Your timer is paused. Click Resume to continue.", "info", true);
+        }
+
+        function resumeTest() {
+            closeModal();
+            isTestActive = true;
+            startTimer();
+        }
+
+        function loadQuestion() {
+            const q = questionsData[currentQuestionIndex];
+            
+            document.getElementById('q-badge').innerText = `${q.subject} - Q${currentQuestionIndex + 1}`;
+            document.getElementById('q-id').innerText = q.id;
+            document.getElementById('current-q-num').innerText = currentQuestionIndex + 1;
+            document.getElementById('q-text').innerText = q.text;
+            
+            const passageContainer = document.getElementById('passage-container');
+            if(q.passageText) {
+                passageContainer.classList.remove('hidden');
+                document.getElementById('passage-title').innerText = q.passageTitle || "Reading Passage";
+                document.getElementById('passage-text').innerText = q.passageText;
+                if(q.subject === 'Urdu') {
+                    document.getElementById('passage-text').classList.add('urdu-text');
+                } else {
+                    document.getElementById('passage-text').classList.remove('urdu-text');
+                }
+            } else {
+                passageContainer.classList.add('hidden');
+            }
+
+            const optionsList = document.getElementById('options-list');
+            optionsList.innerHTML = '';
+            
+            q.options.forEach((opt, idx) => {
+                const isSelected = userAnswers[currentQuestionIndex] === idx;
+                const optDiv = document.createElement('div');
+                optDiv.className = `flex items-center p-3.5 rounded-xl border cursor-pointer transition ${isSelected ? 'border-akhss-primary bg-sky-50/70 shadow-sm' : 'border-slate-200 hover:bg-slate-50'}`;
+                optDiv.onclick = () => selectOption(idx);
+                
+                if(q.subject === 'Urdu') {
+                    optDiv.classList.add('urdu-text');
+                } else {
+                    optDiv.classList.remove('urdu-text');
+                }
+
+                optDiv.innerHTML = `
+                    <div class="w-6 h-6 rounded-full border flex items-center justify-center mr-3 text-xs font-bold ${isSelected ? 'bg-akhss-primary border-akhss-primary text-white' : 'border-slate-300 text-slate-500'}">
+                        ${String.fromCharCode(65 + idx)}
+                    </div>
+                    <span class="text-sm md:text-base font-medium text-slate-700">${opt}</span>
+                `;
+                optionsList.appendChild(optDiv);
+            });
+
+            document.getElementById('prev-btn').disabled = currentQuestionIndex === 0;
+            document.getElementById('next-btn').innerText = currentQuestionIndex === questionsData.length - 1 ? "Finish" : "Next";
+            
+            updateAnsweredCount();
+            renderPalette();
+        }
+
+        function selectOption(optionIndex) {
+            userAnswers[currentQuestionIndex] = optionIndex;
+            loadQuestion();
+        }
+
+        function nextQuestion() {
+            if(currentQuestionIndex < questionsData.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            } else {
+                confirmSubmitTest();
+            }
+        }
+
+        function prevQuestion() {
+            if(currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        }
+
+        function jumpToQuestion(index) {
+            currentQuestionIndex = index;
+            loadQuestion();
+        }
+
+        function updateAnsweredCount() {
+            const answered = Object.keys(userAnswers).length;
+            document.getElementById('answered-count').innerText = answered;
+        }
+
+        function renderPalette() {
+            const paletteGrid = document.getElementById('palette-grid');
+            if(!paletteGrid) return;
+            paletteGrid.innerHTML = '';
+
+            questionsData.forEach((q, idx) => {
+                const isAnswered = userAnswers[idx] !== undefined;
+                const isCurrent = currentQuestionIndex === idx;
+                
+                const btn = document.createElement('button');
+                btn.className = `h-9 rounded-lg text-xs font-bold transition flex items-center justify-center border ${isCurrent ? 'ring-2 ring-akhss-primary ring-offset-1' : ''} ${isAnswered ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'}`;
+                btn.innerText = idx + 1;
+                btn.onclick = () => jumpToQuestion(idx);
+                paletteGrid.appendChild(btn);
+            });
+        }
+
+        function confirmSubmitTest() {
+            const unanswered = questionsData.length - Object.keys(userAnswers).length;
+            let msg = `You have answered ${Object.keys(userAnswers).length} out of 100 questions.`;
+            if(unanswered > 0) {
+                msg += ` You still have ${unanswered} unanswered questions. Submit now?`;
+            } else {
+                msg += ` Ready to submit and view your scorecard?`;
+            }
+            showModal("Submit Day 3 Test?", msg, "confirm", false, submitTest);
+        }
+
+        function autoSubmitTest() {
+            showModal("Time's Up!", "Your test time has expired. Auto-submitting now.", "info", false, submitTest);
+        }
+
+        function submitTest() {
+            closeModal();
+            if(timerInterval) clearInterval(timerInterval);
+            
+            document.getElementById('test-screen').classList.add('hidden');
+            document.getElementById('header-controls').classList.add('hidden');
+            document.getElementById('results-screen').classList.remove('hidden');
+
+            calculateAndDisplayResults();
+        }
+
+        function calculateAndDisplayResults() {
+            document.getElementById('result-candidate-name').innerText = `${studentFullName || 'Student'}'s Day 3 Scorecard`;
+
+            let totalCorrect = 0;
+            let subjectStats = {
+                "Mathematics": { total: 30, correct: 0 },
+                "Science": { total: 30, correct: 0 },
+                "English": { total: 20, correct: 0 },
+                "Urdu": { total: 20, correct: 0 }
+            };
+
+            questionsData.forEach((q, idx) => {
+                const userAns = userAnswers[idx];
+                if(userAns === q.correct) {
+                    totalCorrect++;
+                    subjectStats[q.subject].correct++;
+                }
+            });
+
+            const totalQ = questionsData.length;
+            const percentage = Math.round((totalCorrect / totalQ) * 100);
+
+            document.getElementById('res-total-score').innerText = `${totalCorrect}/${totalQ}`;
+            document.getElementById('res-percentage').innerText = `${percentage}%`;
+            document.getElementById('res-correct').innerText = totalCorrect;
+            document.getElementById('res-incorrect').innerText = totalQ - totalCorrect;
+
+            const breakdownList = document.getElementById('subject-breakdown-list');
+            breakdownList.innerHTML = '';
+            
+            Object.keys(subjectStats).forEach(sub => {
+                const stats = subjectStats[sub];
+                const subPercentage = Math.round((stats.correct / stats.total) * 100);
+                
+                const item = document.createElement('div');
+                item.className = "bg-slate-50 border border-slate-200 p-4 rounded-xl flex items-center justify-between";
+                item.innerHTML = `
+                    <div>
+                        <span class="font-bold text-slate-800 text-sm block">${sub}</span>
+                        <span class="text-xs text-slate-500">Correct: ${stats.correct} / ${stats.total}</span>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <div class="w-32 bg-slate-200 h-2.5 rounded-full overflow-hidden hidden sm:block">
+                            <div class="bg-akhss-primary h-full rounded-full" style="width: ${subPercentage}%"></div>
+                        </div>
+                        <span class="font-bold text-sm text-slate-700">${subPercentage}%</span>
+                    </div>
+                `;
+                breakdownList.appendChild(item);
+            });
+
+            renderReviewList('all');
+        }
+
+        function filterReview(filter) {
+            document.getElementById('filter-all').className = `text-xs font-semibold px-3 py-1 rounded-lg ${filter === 'all' ? 'bg-akhss-primary text-white' : 'bg-slate-200 text-slate-700'}`;
+            document.getElementById('filter-incorrect').className = `text-xs font-semibold px-3 py-1 rounded-lg ${filter === 'incorrect' ? 'bg-akhss-primary text-white' : 'bg-slate-200 text-slate-700'}`;
+            renderReviewList(filter);
+        }
+
+        function renderReviewList(filter) {
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = '';
+
+            questionsData.forEach((q, idx) => {
+                const userAns = userAnswers[idx];
+                const isCorrect = userAns === q.correct;
+
+                if(filter === 'incorrect' && isCorrect) return;
+
+                const card = document.createElement('div');
+                card.className = `p-4 rounded-xl border ${isCorrect ? 'bg-emerald-50/40 border-emerald-200' : 'bg-rose-50/40 border-rose-200'}`;
+                
+                let optionsHtml = '';
+                q.options.forEach((opt, optIdx) => {
+                    let badge = '';
+                    let colorClass = 'text-slate-600';
+                    if(optIdx === q.correct) {
+                        badge = '<span class="ml-2 text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold">Correct Answer</span>';
+                        colorClass = 'font-bold text-emerald-900';
+                    }
+                    if(optIdx === userAns && !isCorrect) {
+                        badge = '<span class="ml-2 text-xs bg-rose-100 text-rose-800 px-2 py-0.5 rounded font-bold">Your Choice</span>';
+                        colorClass = 'font-bold text-rose-900 line-through';
+                    }
+                    optionsHtml += `<div class="text-xs sm:text-sm py-1 ${colorClass}">- ${opt} ${badge}</div>`;
+                });
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-xs font-bold px-2.5 py-0.5 rounded ${isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                            Q${idx + 1} (${q.subject}) - ${isCorrect ? 'Correct' : 'Incorrect'}
+                        </span>
+                        <span class="text-xs text-slate-400 font-mono">${q.id}</span>
+                    </div>
+                    <h4 class="font-semibold text-slate-900 text-sm sm:text-base mb-2">${q.text}</h4>
+                    <div class="space-y-1 mb-3 pl-2">${optionsHtml}</div>
+                    <div class="bg-white/80 p-3 rounded-lg border border-slate-200 text-xs text-slate-700">
+                        <strong class="text-slate-900">Explanation:</strong> ${q.explanation}
+                    </div>
+                `;
+                reviewList.appendChild(card);
+            });
+        }
+
+        // --- OFFLINE CLIENT-SIDE PDF GENERATION & PRINT FUNCTION ---
+        function downloadAsPDF() {
+            if(typeof html2pdf !== 'undefined') {
+                const targetElement = document.getElementById('results-screen').classList.contains('hidden') ? 
+                    document.getElementById('app-body') : document.getElementById('results-screen');
+                
+                const opt = {
+                    margin:       [10, 10, 10, 10],
+                    filename:     `AKHSS_Mock_Test_Day3_${studentFullName || 'Grade7_8'}.pdf`,
+                    image:        { type: 'jpeg', quality: 0.98 },
+                    html2canvas:  { scale: 2, useCORS: true },
+                    jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                };
+
+                html2pdf().set(opt).from(targetElement).save().catch(() => {
+                    window.print();
+                });
+            } else {
+                window.print();
+            }
+        }
+
+        // Custom Modal helper
+        function showModal(title, message, type, isPause = false, confirmCallback = null) {
+            const modal = document.getElementById('custom-modal');
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-message').innerText = message;
+            
+            const iconContainer = document.getElementById('modal-icon-container');
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            const cancelBtn = document.getElementById('modal-cancel-btn');
+
+            if(type === 'warning') {
+                iconContainer.className = "w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-4 font-bold text-xl";
+                iconContainer.innerText = "!";
+                cancelBtn.classList.add('hidden');
+                confirmBtn.innerText = "OK";
+                confirmBtn.onclick = closeModal;
+            } else if(type === 'info' && isPause) {
+                iconContainer.className = "w-12 h-12 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center mx-auto mb-4 font-bold text-xl";
+                iconContainer.innerText = "⏸";
+                cancelBtn.classList.add('hidden');
+                confirmBtn.innerText = "Resume Test";
+                confirmBtn.onclick = resumeTest;
+            } else {
+                iconContainer.className = "w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4 font-bold text-xl";
+                iconContainer.innerText = "✓";
+                cancelBtn.classList.remove('hidden');
+                confirmBtn.innerText = "Confirm Submit";
+                confirmBtn.onclick = confirmCallback;
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
