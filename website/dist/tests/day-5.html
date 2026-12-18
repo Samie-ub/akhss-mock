@@ -4,10 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AKHSS Advanced Mock Test - Day 2</title>
+    <meta name="theme-color" content="#193f35">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="AKHSS">
+    <link rel="manifest" href="../manifest.webmanifest">
+    <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+    <script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("../sw.js")})</script>
     <!-- Tailwind CSS CDN for modern, clean UI styling -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../vendor/tailwindcss.js"></script>
     <!-- Client-side PDF Generation Bundle (html2pdf includes html2canvas + jsPDF) -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="../vendor/html2pdf.bundle.min.js"></script>
     <script>
         tailwind.config = {
             theme: {

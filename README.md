@@ -10,11 +10,17 @@ The complete static website is in `website/dist`. Open `index.html` to view the 
 python3 -m http.server 8080 --directory website/dist
 ```
 
-Visit http://localhost:8080. Styling/fonts in the original tests require internet access. Attempts are not saved across reloads or leaving a test. Day labels follow the original filenames.
+Visit http://localhost:8080. Attempts are not saved across reloads or leaving a test. Day labels follow the original filenames.
 
 For GitHub Pages, run the included deployment workflow after selecting **GitHub Actions** in repository **Settings → Pages → Build and deployment → Source**. The workflow publishes `website/dist`.
 
 On an iPhone, open the published website in Safari, then choose **Share → Add to Home Screen**.
+
+### Install & offline
+
+The website is an installable web app (PWA). On iPhone/iPad, an **Install app** button and a step-by-step guide (Share → Add to Home Screen) appear automatically. Chrome/Edge on Android and desktop show the browser's native install prompt.
+
+A service worker (`website/dist/sw.js`) saves every page, the Tailwind and html2pdf scripts (self-hosted in `website/dist/vendor/`) and the Google Fonts after the first online visit, so the whole site works offline. **When you change any file in `website/dist`, bump `VERSION` in `sw.js`** so installed copies download the update.
 
 ## Deploy on Vercel
 
